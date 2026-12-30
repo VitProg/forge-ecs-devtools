@@ -44,6 +44,6 @@ Publish [the privacy policy](privacy.md) at a publicly accessible HTTPS URL and 
 
 ## Assets and review
 
-The extension includes PNG icons at 16, 32, 48 and 128 pixels in `apps/chrome/public/icons`. Use the 128-pixel PNG as the store icon. At least one real screenshot at 1280×800 or 640×400 is required. Capture the working panel with a representative development fixture and remove sensitive information. No screenshots or endorsements are claimed here. Optional promotional tiles are 440×280 and 1400×560.
+The extension includes PNG icons at 16, 32, 48 and 128 pixels in `apps/chrome/public/icons`. Use the 128-pixel PNG as the store icon. The [1280×800 Entities screenshot](store-assets/entities-1280x800.png) shows the actual panel rendered in Chrome against the live public fixture bridge; [capture details](store-assets/README.md) describe its setup. Optional promotional tiles are 440×280 and 1400×560.
 
 Follow the current [listing requirements](https://developer.chrome.com/docs/webstore/cws-dashboard-listing), [image guidance](https://developer.chrome.com/docs/webstore/images), and [privacy fields guidance](https://developer.chrome.com/docs/webstore/cws-dashboard-privacy). A publisher account, verified contact details and any applicable registration fee are handled by the publisher. Review approval is not guaranteed.
