@@ -1,0 +1,62 @@
+{
+  "node": "v24.24.0",
+  "adapter": "packages/devtools",
+  "checks": [
+    {
+      "tool": "esbuild",
+      "mode": "production",
+      "emittedFiles": 2,
+      "bridgeText": false,
+      "adapterModules": 0
+    },
+    {
+      "tool": "esbuild",
+      "mode": "development-negative-control",
+      "emittedFiles": 10,
+      "bridgeText": true,
+      "adapterModules": 8
+    },
+    {
+      "tool": "Vite",
+      "mode": "production",
+      "emittedFiles": 2,
+      "bridgeText": false,
+      "adapterModules": 0
+    },
+    {
+      "tool": "Vite",
+      "mode": "development-negative-control",
+      "emittedFiles": 4,
+      "bridgeText": true,
+      "adapterModules": 1
+    },
+    {
+      "tool": "webpack",
+      "mode": "production",
+      "emittedFiles": 2,
+      "bridgeText": false,
+      "adapterModules": 0
+    },
+    {
+      "tool": "webpack",
+      "mode": "development-negative-control",
+      "emittedFiles": 4,
+      "bridgeText": true,
+      "adapterModules": 1
+    },
+    {
+      "tool": "Vite actual fixture --mode production",
+      "mode": "production",
+      "emittedFiles": 4,
+      "bridgeText": false,
+      "adapterModules": 0
+    },
+    {
+      "tool": "Vite actual fixture --mode development",
+      "mode": "production",
+      "emittedFiles": 4,
+      "bridgeText": false,
+      "adapterModules": 0
+    }
+  ]
+}

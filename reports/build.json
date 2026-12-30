@@ -1,0 +1,15 @@
+{
+  "node": "v24.24.0",
+  "extensionFiles": [
+    "dist\\chrome\\assets\\devtools-CNzT4oJr.js",
+    "dist\\chrome\\assets\\modulepreload-polyfill-BnyTyFZV.js",
+    "dist\\chrome\\assets\\panel-Cq9bLhtj.js",
+    "dist\\chrome\\assets\\panel-qjqkslb1.css",
+    "dist\\chrome\\assets\\preview-CWrl-A3G.js",
+    "dist\\chrome\\devtools.html",
+    "dist\\chrome\\forge.svg",
+    "dist\\chrome\\manifest.json",
+    "dist\\chrome\\panel.html"
+  ],
+  "createdAt": "2026-12-30T17:03:22.210Z"
+}

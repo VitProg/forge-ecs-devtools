@@ -1,8 +1,8 @@
 # ForgeECS DevTools — полный план реализации
 
-Редакция 4, 2026-12-29. **38 самостоятельных задач** вместо 108 микро-карточек. Все технические подробности сохранены во [вложенных чеклистах](chrome-devtools-work-checklists.ru.md). Чеклисты не назначаются как ещё одна очередь задач.
+Редакция 5, 2026-12-29. **38 самостоятельных задач** вместо 108 микро-карточек. Все технические подробности сохранены во [вложенных чеклистах](chrome-devtools-work-checklists.ru.md). Чеклисты не назначаются как ещё одна очередь задач.
 
-Статус: проектирование завершено, реализация продукта ещё не начата. Подробные интерфейсы и acceptance cases: [ТЗ](chrome-devtools.ru.md). Публичный репозиторий предназначен для Chrome extension, npm integration adapter и их документации.
+Статус: адаптер, native core sources, все восемь экранов, fixtures и packaging реализованы; проходят автоматическую проверку. Полная Chrome/performance/accessibility приёмка и внешние npm/Store releases не закрыты. По актуальному запросу пользователя браузерная проверка выполняется им после разработки. Подробные статусы и evidence: [implementation status](implementation-status.md); интерфейсы и acceptance cases: [ТЗ](chrome-devtools.ru.md).
 
 ## Цель и архитектура
 
@@ -24,14 +24,14 @@ Entity query-source существующего core может материал�
 
 ## Как выполнять задачи
 
-- По умолчанию исполнитель — `gpt-6-luna`, reasoning `low`; интеграционные gates и публикации ведёт интегратор.
+- По актуальному запросу пользователя работают три implementation-сабагента `gpt-6-luna`, reasoning `medium`; интеграционные gates и публикации ведёт интегратор.
 - Одна задача даёт законченную проверяемую возможность: связанные DTO/reader/UI/tests можно менять вместе в обозначенной области.
 - Перед началом читать карточку, соответствующий чеклист и актуальный protocol. Согласовать точный список файлов; manifests/lockfile/shared exports/composition root имеют одного владельца.
 - Если нужны несвязанные изменения, исполнитель возвращает blocker интегратору, а не расширяет scope сам. Баги общей приёмки возвращаются владельцам функций.
 - Core-файл редактируется только одним исполнителем одновременно. Native observer не зависит от wire types/Chrome и не меняет gameplay при ошибке диагностики.
 - Каждая сдача содержит поведение, файлы, выполненные проверки и ограничения. Статусы: todo → in_progress → review → done; blocked отдельно.
-- T09 — первая пользовательская проверка в Chrome. Это checkpoint продолжения, не финальный MVP. T37/T38 — полная приёмка и выпуск.
-- Статусы реализации всех T01–T38 пока `todo`. Документация и создание source repository не означают готовность runtime/extension.
+- T09 — исторический checkpoint первой вертикали. По последнему запросу пользователя разработка продолжается до полного функционала без паузы на T09; ручная Chrome-проверка объединена с итоговой приёмкой T37/T38.
+- Код и automated checks отделены от ручной приёмки и внешних releases. Актуальная таблица статусов — в [implementation status](implementation-status.md).
 
 ## Foundation и первая browser-вертикаль
 
@@ -312,7 +312,7 @@ Entity query-source существующего core может материал�
 | Этап | Задачи | Условие перехода |
 | --- | --- | --- |
 | Foundation | T01–T08; T10 можно готовить независимо от UI review | Заморожены interfaces и первая вертикаль проходит интеграцию |
-| Первая проверка | T09 | Пользователь проверил Chrome workflow; feedback записан, продукт не считается завершённым |
+| Первая вертикаль | T09 | Artifacts и automated gates готовы; пользовательский Chrome review перенесён на конец разработки |
 | Полные данные/UI | T11–T21, T23 | End-to-end функции по registered scope; query/preset/storage dependencies соблюдаются |
 | Capture/gaps | T24–T30; T22 после T21/T23 | Достоверные sources, доказанные gaps закрыты без fake history |
 | Остальные экраны | T31–T35 | Рабочие log/profiling/frames/settings, не stubs |
@@ -327,4 +327,4 @@ Entity query-source существующего core может материал�
 
 C# StaticECS/Unity patterns и границы переносимости разобраны в ТЗ. Development guard и HMR основываются на [Vite env](https://vite.dev/guide/env-and-mode) и [HMR API](https://vite.dev/guide/api-hmr); conditional exports — [Node packages](https://nodejs.org/api/packages.html#conditional-exports). Фактическая совместимость доказывается fixtures, не ссылками на документацию.
 
-В source repository сейчас публикуются только проектные текстовые документы. Продуктовый код, npm runtime и Chrome extension ещё не выпущены. NOTES_CONTEXT не создаётся; состояние задач ведётся в этом плане/репозитории.
+Source repository содержит реализацию и документацию, npm/Chrome Web Store публикации пока не выполнены. NOTES_CONTEXT не создаётся; состояние задач ведётся в этом плане и [отчёте реализации](implementation-status.md).

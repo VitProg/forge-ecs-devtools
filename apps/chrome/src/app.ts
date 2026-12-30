@@ -1,0 +1,524 @@
+import type {
+    Json,
+    Operation,
+    Response,
+    WorldInfo,
+    DescriptorInfo,
+    EntityHandle,
+    Handshake,
+} from '@forge-ecs/devtools/protocol';
+import { ChromeTransport, TransportError, type Target } from './transport';
+import { Scheduler } from './scheduler';
+import { el, add, button, select, note, copy } from './dom';
+import { loadSettings, saveSettings, defaults } from './settings';
+import { page } from './views/shared';
+import { Entities } from './views/entity';
+import { Queries } from './views/queries';
+import { Worlds, Catalog, Observed, Stream, Channels } from './views/catalog';
+import { SettingsView } from './views/settings-view';
+import { errorText, type Context, type View, type Settings } from './types';
+import './style.css';
+
+const tabs = [
+    'Worlds / Stats',
+    'Entities',
+    'Queries',
+    'Events',
+    'Resources',
+    'State',
+    'Systems',
+    'Settings',
+] as const;
+type Tab = (typeof tabs)[number];
+export interface PanelOptions {
+    host?: HTMLElement;
+    preview?: boolean;
+    request?: (
+        op: Operation,
+        worldId?: string,
+        args?: Record<string, Json>,
+        target?: Target,
+    ) => Promise<Response>;
+    settings?: Settings;
+}
+export async function mountPanel(options: PanelOptions = {}) {
+    const app = options.host ?? document.getElementById('app')!;
+    const preview = options.preview === true;
+    let settings: Settings = options.settings ?? (preview ? structuredClone(defaults) : await loadSettings());
+    let target: Target = {},
+        world: WorldInfo | undefined,
+        worlds: WorldInfo[] = [],
+        descriptors: DescriptorInfo[] = [],
+        session = '',
+        selected: EntityHandle | undefined;
+    let catalogScope = '',
+        initialState = '';
+    let revision = 0,
+        tab: Tab = 'Worlds / Stats',
+        view: View | undefined,
+        filter: string | undefined,
+        connected = false,
+        lastCapture = 0,
+        reason = 'Connecting',
+        slow = false;
+    const top = el('header', 'topbar'),
+        nav = el('nav', 'tabs'),
+        main = el('main', 'content'),
+        footer = el('footer', 'statusbar');
+    const logo = el('div', 'brand');
+    add(
+        logo,
+        el('span', 'brand-mark', 'F'),
+        el('strong', '', 'ForgeECS'),
+        el('span', 'brand-label', 'DevTools'),
+    );
+    const controls = el('div', 'global-controls');
+    add(top, logo, controls);
+    nav.setAttribute('role', 'tablist');
+    nav.setAttribute('aria-label', 'DevTools sections');
+    add(app, top, nav, main, footer);
+    const chromeTransport = options.request
+        ? undefined
+        : new ChromeTransport(chrome.devtools.inspectedWindow);
+    let queue: Promise<unknown> = Promise.resolve();
+    function send(op: Operation, w?: string, args?: Record<string, Json>): Promise<Response> {
+        const t = { ...target };
+        const work = () =>
+            options.request ? options.request(op, w, args, t) : chromeTransport!.request(op, w, args, t);
+        const result = queue.then(work, work);
+        queue = result.catch(() => {});
+        return result;
+    }
+    async function request(op: Operation, w?: string, args?: Record<string, Json>): Promise<Response> {
+        const rev = revision;
+        const r = await send(op, w, args);
+        if (rev !== revision) throw Error('Target changed');
+        if (!r.ok) throw new TransportError(r.error?.code ?? 'runtime', r.error?.message ?? 'Request failed');
+        return r;
+    }
+    function applyTheme() {
+        document.documentElement.dataset.theme = settings.theme;
+        document.documentElement.dataset.density = settings.density;
+    }
+    function applySettings() {
+        applyTheme();
+        if (!preview) saveSettings(settings);
+        scheduler.setInterval(settings.interval);
+        renderControls();
+    }
+    const clientId = globalThis.crypto?.randomUUID?.() ?? 'panel-' + Date.now() + '-' + Math.random();
+    const ctx: Context = {
+        clientId,
+        get world() {
+            return world;
+        },
+        get session() {
+            return session;
+        },
+        get descriptors() {
+            return descriptors;
+        },
+        get settings() {
+            return settings;
+        },
+        get selected() {
+            return selected;
+        },
+        async call(op, args) {
+            if (!world) throw Error('Select a world');
+            const sid = session;
+            const r = await request(op, world.id, args);
+            if (r.sessionId !== sid) {
+                disconnect('Bridge replaced · reconnecting');
+                throw Error('Session changed');
+            }
+            return r.data;
+        },
+        selectEntity(h) {
+            if (
+                !world ||
+                h.worldId !== world.id ||
+                (typeof world.epoch === 'number' && h.epoch !== world.epoch)
+            ) {
+                reason = 'Entity belongs to a different world or epoch';
+                renderStatus();
+                return;
+            }
+            selected = h;
+            navigate('Entities');
+        },
+        navigate(t) {
+            if (tabs.includes(t as Tab)) navigate(t as Tab);
+        },
+        save: applySettings,
+        refresh() {
+            scheduler.refresh();
+        },
+        setFilter(id) {
+            filter = id;
+            navigate('Entities');
+        },
+        openState(id) {
+            initialState = id;
+            navigate('State');
+        },
+    };
+    function navigate(next: Tab) {
+        view?.dispose?.();
+        tab = next;
+        view = undefined;
+        renderNav();
+        mount();
+    }
+    function renderNav() {
+        nav.replaceChildren();
+        for (const t of tabs) {
+            const b = button(t, () => navigate(t), t === tab ? 'active' : '');
+            b.setAttribute('role', 'tab');
+            b.setAttribute('aria-selected', String(t === tab));
+            nav.append(b);
+        }
+    }
+    function mount() {
+        view?.dispose?.();
+        view = undefined;
+        main.inert = false;
+        main.replaceChildren();
+        if (tab === 'Settings')
+            view = new SettingsView(ctx, applySettings, () => {
+                filter = undefined;
+            });
+        else if (!connected) {
+            main.append(connectionMessage());
+            return;
+        } else if (tab === 'Worlds / Stats') view = new Worlds(ctx);
+        else if (!world) {
+            main.append(note('Select a world to inspect this section.'));
+            return;
+        } else if (tab === 'Entities') {
+            const e = new Entities(ctx);
+            if (filter) {
+                e.setFilter(filter);
+                filter = undefined;
+            }
+            view = e;
+        } else if (tab === 'Queries') view = new Queries(ctx);
+        else if (tab === 'Events') view = new EventsView(ctx);
+        else if (tab === 'Resources') view = new Catalog(ctx, 'resources');
+        else if (tab === 'State') {
+            view = new Observed(ctx, initialState);
+            initialState = '';
+        } else if (tab === 'Systems') view = new SystemsView(ctx);
+        if (view) {
+            main.append(view.element);
+            void view.refresh();
+        }
+    }
+    function connectionMessage() {
+        const box = el('div', 'connection-empty');
+        add(
+            box,
+            el('h1', '', 'Connect to ForgeECS'),
+            note(reason, reason.includes('Incompatible') ? 'error' : 'muted'),
+            el(
+                'p',
+                '',
+                'Attach the development adapter to your application and register a world. The inspected page must expose the DevTools bridge.',
+            ),
+            button('Retry connection', () => scheduler.refresh(), 'primary'),
+        );
+        return box;
+    }
+    function renderControls() {
+        const focus = (document.activeElement as HTMLElement)?.dataset.control;
+        controls.replaceChildren();
+        const frames = [
+            { value: '', label: 'Main frame' },
+            ...settings.frames.map((u) => ({ value: u, label: u })),
+        ];
+        const fs = select(frames, target.frameURL ?? '', (v) => {
+            target = v ? { frameURL: v, verified: true } : {};
+            resetScope();
+        });
+        fs.dataset.control = 'frame';
+        fs.setAttribute('aria-label', 'Frame');
+        const ws = select(
+            [
+                { value: '', label: worlds.length ? 'Select world' : 'No worlds' },
+                ...worlds.map((w) => ({
+                    value: w.id,
+                    label: w.label + ' · ' + w.id + (w.alive ? '' : ' · disposed'),
+                })),
+            ],
+            world?.id ?? '',
+            (v) => {
+                world = worlds.find((w) => w.id === v && w.alive);
+                resetScope(false);
+            },
+        );
+        ws.dataset.control = 'world';
+        ws.setAttribute('aria-label', 'World');
+        const auto = select(
+            [0, 500, 1000, 2000, 5000].map((n) => ({ value: String(n), label: n ? n + ' ms' : 'Off' })),
+            String(settings.interval),
+            (v) => {
+                settings.interval = Number(v);
+                applySettings();
+            },
+        );
+        auto.dataset.control = 'auto';
+        auto.setAttribute('aria-label', 'Auto refresh');
+        const refresh = button('Refresh', () => scheduler.refresh());
+        refresh.dataset.control = 'refresh';
+        add(
+            controls,
+            add(el('label', 'inline-field'), el('span', '', 'Frame'), fs),
+            add(el('label', 'inline-field'), el('span', '', 'World'), ws),
+            refresh,
+            add(el('label', 'inline-field'), el('span', '', 'Auto'), auto),
+        );
+        if (focus)
+            Array.from(controls.querySelectorAll<HTMLElement>('[data-control]'))
+                .find((n) => n.dataset.control === focus)
+                ?.focus();
+    }
+    function renderStatus() {
+        footer.replaceChildren();
+        add(
+            footer,
+            el(
+                'span',
+                'status-pill ' + (connected ? 'ok' : 'warn'),
+                slow ? 'Slow · snapshot stale' : connected ? 'Connected' : reason,
+            ),
+            el(
+                'span',
+                'muted',
+                lastCapture ? 'Snapshot ' + Math.max(0, Date.now() - lastCapture) + ' ms ago' : 'No snapshot',
+            ),
+            el('span', 'muted', settings.interval ? 'Auto ' + settings.interval + ' ms' : 'Auto refresh off'),
+            preview ? el('span', 'badge', 'Preview fixture') : null,
+        );
+    }
+    function resetScope(clearWorld = true) {
+        revision++;
+        scheduler.invalidate();
+        selected = undefined;
+        descriptors = [];
+        catalogScope = '';
+        if (clearWorld) {
+            world = undefined;
+            worlds = [];
+            session = '';
+            connected = false;
+        }
+        lastCapture = 0;
+        renderControls();
+        renderStatus();
+        mount();
+        scheduler.refresh();
+    }
+    function disconnect(msg: string) {
+        reason = msg;
+        connected = false;
+        revision++;
+        scheduler.invalidate();
+        world = undefined;
+        worlds = [];
+        descriptors = [];
+        selected = undefined;
+        session = '';
+        lastCapture = 0;
+        renderControls();
+        renderStatus();
+        mount();
+    }
+    async function poll(current: () => boolean) {
+        try {
+            const h = await request('handshake');
+            const handshake = h.data as unknown as Handshake;
+            if (handshake?.protocol?.major !== 1)
+                throw new TransportError('incompatible', 'Incompatible protocol version');
+            if (session && session !== h.sessionId) {
+                disconnect('Bridge replaced · reconnecting');
+                scheduler.refresh();
+                return;
+            }
+            const oldWorld = world?.id,
+                oldEpoch = world?.epoch,
+                wasConnected = connected;
+            session = h.sessionId;
+            const wr = await request('listWorlds', undefined, { limit: 100 });
+            if (!current()) return;
+            worlds = page<WorldInfo>(wr.data).items;
+            connected = true;
+            reason = worlds.length ? 'Connected' : 'Bridge connected · no worlds';
+            if (world) {
+                const found = worlds.find((w) => w.id === world?.id && w.alive);
+                world = found;
+            }
+            if (!world && worlds.filter((w) => w.alive).length === 1) world = worlds.find((w) => w.alive);
+            if (oldWorld !== world?.id || oldEpoch !== world?.epoch) {
+                selected = undefined;
+                descriptors = [];
+            }
+            // Fetch descriptors after scope selection. A bounded catalog is required for UI pickers.
+            if (world && catalogScope !== [session, world.id, world.epoch].join('/')) {
+                let cursor: string | null = null;
+                const ds: DescriptorInfo[] = [];
+                for (let i = 0; i < 20; i++) {
+                    const r = await request('listDescriptors', world.id, {
+                        limit: 100,
+                        ...(cursor ? { cursor } : {}),
+                    });
+                    const p = page<DescriptorInfo>(r.data);
+                    ds.push(...p.items);
+                    cursor = p.nextCursor;
+                    if (!cursor || !p.hasMore) break;
+                }
+                if (!current()) return;
+                const changed = JSON.stringify(descriptors) !== JSON.stringify(ds);
+                descriptors = ds;
+                catalogScope = [session, world.id, world.epoch].join('/');
+                if (changed && wasConnected && oldWorld === world?.id && tab !== 'Settings') {
+                    mount();
+                }
+            }
+            lastCapture = Date.now();
+            slow = false;
+            main.inert = false;
+            main.querySelector('.stale-banner')?.remove();
+            renderControls();
+            renderStatus();
+            if (!wasConnected || oldWorld !== world?.id || oldEpoch !== world?.epoch || !view) {
+                mount();
+                return;
+            }
+            await view?.refresh();
+        } catch (e) {
+            if (!current()) return;
+            const msg = errorText(e);
+            if (connected) {
+                slow = true;
+                reason = 'Disconnected · ' + msg;
+                renderStatus();
+                main.querySelector('.stale-banner')?.remove();
+                const banner = note('Snapshot stale · ' + msg, 'warning');
+                banner.classList.add('stale-banner');
+                main.prepend(banner);
+                if (tab !== 'Settings') main.inert = true;
+            } else {
+                reason =
+                    e instanceof TransportError && e.code === 'no-bridge'
+                        ? 'No bridge · connect the development adapter'
+                        : msg;
+                renderStatus();
+                if (tab !== 'Settings') main.replaceChildren(connectionMessage());
+            }
+        }
+    }
+    const scheduler = new Scheduler(poll, () => {
+        slow = true;
+        renderStatus();
+    });
+    class EventsView implements View {
+        element = el('div', 'view');
+        private channels: Channels;
+        private history: Stream;
+        private body = el('div');
+        private mode = 'channels';
+        constructor(c: Context) {
+            this.channels = new Channels(c, (id) => {
+                this.mode = 'history';
+                this.history.setFilter(id);
+                this.show();
+            });
+            this.history = new Stream(c, 'events');
+            const bar = el('div', 'subnav');
+            add(
+                bar,
+                button('Channels', () => {
+                    this.mode = 'channels';
+                    this.show();
+                }),
+                button('History', () => {
+                    this.mode = 'history';
+                    this.show();
+                }),
+            );
+            add(this.element, bar, this.body);
+            this.show();
+        }
+        private show() {
+            this.body.replaceChildren(
+                this.mode === 'channels' ? this.channels.element : this.history.element,
+            );
+            void this.refresh();
+        }
+        async refresh() {
+            if (this.mode === 'channels') await this.channels.refresh();
+            else await this.history.refresh();
+        }
+        dispose() {
+            this.channels.dispose();
+            this.history.dispose();
+        }
+    }
+    class SystemsView implements View {
+        element = el('div', 'view');
+        private catalog: Catalog;
+        private controls = el('div', 'toolbar');
+        private info = el('div');
+        constructor(private c: Context) {
+            this.catalog = new Catalog(c, 'systems');
+            add(
+                this.controls,
+                button('Start profiling', () => this.capture(true)),
+                button('Stop profiling', () => this.capture(false)),
+            );
+            add(this.element, this.controls, this.info, this.catalog.element);
+        }
+        private capture(enabled: boolean) {
+            void this.c
+                .call('setCapture', { stream: 'systems', enabled, owner: this.c.clientId })
+                .then(() => this.refresh())
+                .catch((e) => this.info.replaceChildren(note(errorText(e), 'error')));
+        }
+        async refresh() {
+            await this.catalog.refresh();
+        }
+        dispose() {
+            this.catalog.dispose();
+        }
+    }
+    applyTheme();
+    renderNav();
+    renderControls();
+    renderStatus();
+    mount();
+    scheduler.setInterval(settings.interval);
+    scheduler.refresh();
+    const onNavigate = () => resetScope();
+    if (!options.request) chrome.devtools.network.onNavigated.addListener(onNavigate);
+    const visibility = () => scheduler.setVisible(!document.hidden);
+    const keydown = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') {
+            const active = document.activeElement as HTMLElement;
+            active.closest('details[open]')?.removeAttribute('open');
+        }
+    };
+    document.addEventListener('visibilitychange', visibility);
+    document.addEventListener('keydown', keydown);
+    const ageTimer = setInterval(renderStatus, 1000);
+    return {
+        dispose() {
+            scheduler.dispose();
+            view?.dispose?.();
+            clearInterval(ageTimer);
+            document.removeEventListener('visibilitychange', visibility);
+            document.removeEventListener('keydown', keydown);
+            if (!options.request) chrome.devtools.network.onNavigated.removeListener(onNavigate);
+            app.replaceChildren();
+        },
+    };
+}

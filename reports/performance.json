@@ -1,0 +1,170 @@
+{
+  "measuredAt": "2026-12-30T17:04:27.035Z",
+  "environment": {
+    "node": "v24.24.0",
+    "platform": "win32",
+    "release": "10.0.26300",
+    "architecture": "x64",
+    "cpu": "AMD Ryzen 7 6800H with Radeon Graphics         ",
+    "logicalCpus": 16,
+    "totalMemoryBytes": 33553633280,
+    "freeMemoryBytes": 457056256
+  },
+  "workload": {
+    "seed": 1592594996,
+    "generator": "LCG32 (1664525, 1013904223)",
+    "highWaterEntities": 100000,
+    "sparseLiveEntities": 10000,
+    "sparsePolicy": "destroy indices not divisible by 10 after dense measurement",
+    "pageLimit": 100,
+    "scanLimit": 2000,
+    "gameplayIterations": 3000,
+    "visibleSnapshotEvery": 100,
+    "gameplay": "one function invocation, state mark, event send and world.update per iteration"
+  },
+  "imports": {
+    "core-only": [
+      {
+        "coreMs": 26.1751,
+        "importMs": 0.002899999999996794,
+        "bridgePresent": false
+      },
+      {
+        "coreMs": 40.492599999999996,
+        "importMs": 0.003500000000002501,
+        "bridgePresent": false
+      }
+    ],
+    "core-then-disabled-devtools-import": [
+      {
+        "coreMs": 32.59400000000001,
+        "importMs": 6.7361000000000075,
+        "bridgePresent": false
+      },
+      {
+        "coreMs": 92.01650000000001,
+        "importMs": 15.863699999999994,
+        "bridgePresent": false
+      }
+    ]
+  },
+  "snapshots": {
+    "dense": {
+      "runs": 30,
+      "warmup": 5,
+      "meanMs": 2.0421633333333373,
+      "p95Ms": 9.12480000000005,
+      "last": {
+        "scanned": 100,
+        "rows": 100,
+        "bytes": 14069
+      }
+    },
+    "sparse": {
+      "runs": 30,
+      "warmup": 5,
+      "meanMs": 0.1523866666666663,
+      "p95Ms": 0.24680000000012114,
+      "last": {
+        "scanned": 991,
+        "rows": 100,
+        "bytes": 14168
+      }
+    },
+    "sparseNoMatch": {
+      "runs": 30,
+      "warmup": 5,
+      "meanMs": 0.07189999999998235,
+      "p95Ms": 0.12149999999996908,
+      "last": {
+        "scanned": 2000,
+        "rows": 0,
+        "bytes": 381
+      }
+    }
+  },
+  "gameplay": {
+    "noObserverMs": 4.16820000000007,
+    "attachedIdleMs": 36.28800000000001,
+    "attachedVisibleMs": 20.70510000000013,
+    "fullCaptureAndVisibleMs": 333.6585,
+    "captures": [
+      {
+        "stream": "events",
+        "enabled": true,
+        "owner": "report",
+        "expiresAt": 1798650296683,
+        "oldest": 5001,
+        "newest": 6000,
+        "dropped": 5000,
+        "count": 1000,
+        "bytes": 212500
+      },
+      {
+        "stream": "state",
+        "enabled": true,
+        "owner": "report",
+        "expiresAt": 1798650296683,
+        "oldest": 5001,
+        "newest": 6000,
+        "dropped": 5000,
+        "count": 1000,
+        "bytes": 311000
+      },
+      {
+        "stream": "systems",
+        "enabled": true,
+        "owner": "report",
+        "expiresAt": 1798650296683,
+        "oldest": 2001,
+        "newest": 3000,
+        "dropped": 2000,
+        "count": 1000,
+        "bytes": 293507
+      }
+    ],
+    "gameQueueRetained": 0
+  },
+  "memory": {
+    "beforeWorld": {
+      "rss": 58347520,
+      "heapTotal": 11247616,
+      "heapUsed": 6242400,
+      "external": 2428125,
+      "arrayBuffers": 137891
+    },
+    "dense": {
+      "rss": 90730496,
+      "heapTotal": 52764672,
+      "heapUsed": 32691360,
+      "external": 5819537,
+      "arrayBuffers": 3529263
+    },
+    "sparse": {
+      "rss": 115920896,
+      "heapTotal": 60932096,
+      "heapUsed": 28897736,
+      "external": 6383479,
+      "arrayBuffers": 3535407
+    },
+    "afterDispose": {
+      "rss": 125816832,
+      "heapTotal": 99295232,
+      "heapUsed": 43598856,
+      "external": 7539826,
+      "arrayBuffers": 5060223
+    }
+  },
+  "cleanup": {
+    "globalBridgeRemoved": true,
+    "disposedWorlds": 1
+  },
+  "limitations": [
+    "Node timings are local wall-clock observations, not Chrome frame time or FPS.",
+    "Gameplay modes are sequential single runs; JIT, GC and ordering affect comparisons.",
+    "Snapshot timing includes request validation, construction and response size measurement, not UI rendering.",
+    "Process memory includes the entire process and allocator behavior; it does not identify retained objects or prove absence of leaks.",
+    "Legacy public targets/sources can copy an entire adjacency list; native scanRelations has a visited-edge budget.",
+    "Optional native core observers add a branch and storage; zero overhead is not claimed."
+  ]
+}

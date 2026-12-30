@@ -1,0 +1,10 @@
+{
+    "name": "@forge-ecs/devtools-fixture",
+    "version": "0.1.0",
+    "private": true,
+    "type": "module",
+    "dependencies": {
+        "@forge-ecs/core": "^0.5.0",
+        "@forge-ecs/devtools": "0.1.0"
+    }
+}

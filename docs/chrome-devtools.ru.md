@@ -449,7 +449,7 @@ Editor windows gated, но часть debug-классов/metadata cache/state 
 
 Если измерения покажут, что нужен автоматический bounded обход любого мира без app bookkeeping, создаём отдельную маленькую задачу на общий публичный API core. Полный `/debug` subsystem, extra catalogs и hot-path hooks не являются входным требованием разработки.
 
-**Актуальная первая очередь:** T01 public-API prototype → T02–T08 adapter/protocol/Chrome shell → T09 browser review и dev/prod packaging gates. Реализация пока не начата. Результаты и статусы ведутся в implementation plan; отдельные контекстные файлы не требуются.
+**Актуальное состояние:** реализованы adapter/protocol/Chrome screens, native sources, fixtures и packaging gates. По последнему запросу пользователя ручной Chrome review перенесён с первой вертикали на конец разработки. Evidence и открытые manual/release критерии ведутся в [отчёте реализации](implementation-status.md); отдельные контекстные файлы не требуются.
 
 ### 20. Полный функционал и implementation plan
 
@@ -463,6 +463,6 @@ Editor windows gated, но часть debug-классов/metadata cache/state 
 
 T29 закрывает bounded entity/link paging, только если внешние providers не обеспечивают agreed workloads. T30 — дополнительная exact dirty-mark capability; dispatch log не объявляется полным field-write trace. Worker transport, произвольные same-URL iframe identities, game editing и renderer integration остаются вне изначального ТЗ; слово «полный» не выдаёт их за поддерживаемые.
 
-Приёмка имеет два пользовательских этапа: **T09** — первая browser-вертикаль; **T38** — полный release candidate. Обязательны runtime-backed fixtures всех функций, A01–A25 applicability matrix, dev/prod outputs всех поддерживаемых toolchains (T36), performance/memory/trust-boundary reports (T37) и воспроизводимый setup из packed packages. Source/npm/Chrome/docs release действия перечислены в чеклисте T38 и не являются side effects анализа или тестов.
+Изначально пользовательская приёмка планировалась в **T09** и **T38**; по актуальному запросу пользователя Chrome проверяется после всей реализации. Обязательны runtime-backed fixtures всех функций, A01–A25 applicability matrix, dev/prod outputs всех поддерживаемых toolchains (T36), performance/memory/trust-boundary reports (T37) и воспроизводимый setup из packed packages. Source/npm/Chrome/docs release действия перечислены в чеклисте T38 и не являются side effects анализа или тестов.
 
 Статус: проектирование и планирование. Runtime/extension код ещё не реализован; source repository содержит текстовые документы.

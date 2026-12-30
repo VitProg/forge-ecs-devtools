@@ -1,0 +1,37 @@
+name: Validate DevTools
+on: [push, pull_request, workflow_dispatch]
+permissions:
+    contents: read
+jobs:
+    validate:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 24
+                  cache: npm
+            - uses: actions/checkout@v4
+              with:
+                  repository: VitProg/forge-ecs
+                  ref: db59b20523bd71bd93a45e65ae56e7594cd272e2
+                  path: .core
+            - name: Build native core APIs
+              working-directory: .core
+              run: |
+                  corepack enable
+                  corepack pnpm install --frozen-lockfile
+                  corepack pnpm build
+                  corepack pnpm test
+            - run: npm ci --ignore-scripts
+            - run: npm run use:core -- ./.core
+            - run: npm run check
+            - run: npm run report
+            - run: npm run package:extension
+            - uses: actions/upload-artifact@v4
+              with:
+                  name: forge-ecs-devtools
+                  path: |
+                      dist/forge-ecs-devtools-chrome.zip
+                      dist/tarballs/*.tgz
+                      reports/*.json

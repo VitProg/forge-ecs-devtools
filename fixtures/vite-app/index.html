@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>ForgeECS DevTools fixture</title>
+        <style>
+            body {
+                font:
+                    15px system-ui,
+                    sans-serif;
+                background: #101725;
+                color: #e5eaf2;
+                margin: 24px;
+            }
+            main {
+                max-width: 900px;
+                margin: auto;
+            }
+            button {
+                padding: 8px 14px;
+                margin: 4px;
+                cursor: pointer;
+            }
+            canvas {
+                display: block;
+                width: 100%;
+                background: #18243a;
+                border: 1px solid #40516b;
+            }
+            pre {
+                white-space: pre-wrap;
+            }
+        </style>
+    </head>
+    <body>
+        <main>
+            <h1>ForgeECS DevTools</h1>
+            <p>Миры Alpha, Beta и City работают независимо.</p>
+            <button id="pause">Пауза</button>
+            <button id="step">Шаг</button>
+            <button id="reset">Сброс миров</button>
+            <button id="recreate">Пересоздать</button>
+            <button id="spawn">Добавить сущность</button>
+            <section>
+                <h2>City · проверка пассажира</h2>
+                <p>
+                    Выберите City в DevTools. Найдите Ada, откройте Wait и связь с Bus 42. Нажмите «Ждать /
+                    посадка» три раза. В автобусе появится запись Bus queue, в Simulation увеличится boarded.
+                    Для события заранее включите Events → History → Start recording.
+                </p>
+                <button id="city-step">Ждать / посадка</button>
+                <button id="reuse">Удалить и заменить пассажира</button>
+                <button id="load">Загрузить исходный City</button>
+            </section>
+            <section id="targets">
+                <h2>Цели и медленный источник</h2>
+                <label><input id="slow" type="checkbox" /> Задержка публичного источника Beta (30 мс)</label>
+                <button id="frames-toggle">Показать / скрыть iframe</button>
+                <button id="worker-toggle">Запустить / остановить worker</button>
+                <p>
+                    В Settings добавьте точный URL единственного known iframe. Два duplicate iframe имеют
+                    одинаковый URL и не могут быть однозначно выбраны. Worker работает отдельно и не доступен
+                    через транспорт панели.
+                </p>
+                <pre id="target-status" aria-live="polite"></pre>
+                <div id="frames"></div>
+            </section>
+            <canvas id="scene" width="1320" height="360"></canvas>
+            <pre id="status" aria-live="polite"></pre>
+        </main>
+        <script type="module" src="./src/main.ts"></script>
+    </body>
+</html>
