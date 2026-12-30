@@ -229,20 +229,74 @@ export async function mountPanel(options: PanelOptions = {}) {
         );
         return box;
     }
+    let frameControl: HTMLSelectElement | undefined;
+    let worldControl: HTMLSelectElement | undefined;
+    let autoControl: HTMLSelectElement | undefined;
+    function updateOptions(
+        control: HTMLSelectElement,
+        options: { value: string; label: string }[],
+        value: string,
+    ) {
+        const existing = Array.from(control.options);
+        const changed =
+            existing.length !== options.length ||
+            options.some(
+                (option, i) =>
+                    existing[i]?.value !== option.value || existing[i]?.textContent !== option.label,
+            );
+        if (changed) {
+            control.replaceChildren(
+                ...options.map((option) => {
+                    const node = el('option', '', option.label);
+                    node.value = option.value;
+                    return node;
+                }),
+            );
+        }
+        if (control.value !== value) control.value = value;
+    }
     function renderControls() {
-        const focus = (document.activeElement as HTMLElement)?.dataset.control;
-        controls.replaceChildren();
-        const frames = [
-            { value: '', label: 'Main frame' },
-            ...settings.frames.map((u) => ({ value: u, label: u })),
-        ];
-        const fs = select(frames, target.frameURL ?? '', (v) => {
-            target = v ? { frameURL: v, verified: true } : {};
-            resetScope();
-        });
-        fs.dataset.control = 'frame';
-        fs.setAttribute('aria-label', 'Frame');
-        const ws = select(
+        if (!frameControl || !worldControl || !autoControl) {
+            frameControl = select([], '', (v) => {
+                target = v ? { frameURL: v, verified: true } : {};
+                resetScope();
+            });
+            worldControl = select([], '', (v) => {
+                world = worlds.find((w) => w.id === v && w.alive);
+                resetScope(false);
+            });
+            autoControl = select(
+                [0, 500, 1000, 2000, 5000].map((n) => ({ value: String(n), label: n ? n + ' ms' : 'Off' })),
+                String(settings.interval),
+                (v) => {
+                    settings.interval = Number(v);
+                    applySettings();
+                },
+            );
+            frameControl.dataset.control = 'frame';
+            frameControl.setAttribute('aria-label', 'Frame');
+            worldControl.dataset.control = 'world';
+            worldControl.setAttribute('aria-label', 'World');
+            autoControl.dataset.control = 'auto';
+            autoControl.setAttribute('aria-label', 'Auto refresh');
+            const refresh = button('Refresh', () => scheduler.refresh());
+            refresh.dataset.control = 'refresh';
+            add(
+                controls,
+                add(el('label', 'inline-field'), el('span', '', 'Frame'), frameControl),
+                add(el('label', 'inline-field'), el('span', '', 'World'), worldControl),
+                refresh,
+                add(el('label', 'inline-field'), el('span', '', 'Auto'), autoControl),
+            );
+        }
+        if (autoControl.value !== String(settings.interval)) autoControl.value = String(settings.interval);
+        updateOptions(
+            frameControl,
+            [{ value: '', label: 'Main frame' }, ...settings.frames.map((u) => ({ value: u, label: u }))],
+            target.frameURL ?? '',
+        );
+        updateOptions(
+            worldControl,
             [
                 { value: '', label: worlds.length ? 'Select world' : 'No worlds' },
                 ...worlds.map((w) => ({
@@ -251,36 +305,7 @@ export async function mountPanel(options: PanelOptions = {}) {
                 })),
             ],
             world?.id ?? '',
-            (v) => {
-                world = worlds.find((w) => w.id === v && w.alive);
-                resetScope(false);
-            },
         );
-        ws.dataset.control = 'world';
-        ws.setAttribute('aria-label', 'World');
-        const auto = select(
-            [0, 500, 1000, 2000, 5000].map((n) => ({ value: String(n), label: n ? n + ' ms' : 'Off' })),
-            String(settings.interval),
-            (v) => {
-                settings.interval = Number(v);
-                applySettings();
-            },
-        );
-        auto.dataset.control = 'auto';
-        auto.setAttribute('aria-label', 'Auto refresh');
-        const refresh = button('Refresh', () => scheduler.refresh());
-        refresh.dataset.control = 'refresh';
-        add(
-            controls,
-            add(el('label', 'inline-field'), el('span', '', 'Frame'), fs),
-            add(el('label', 'inline-field'), el('span', '', 'World'), ws),
-            refresh,
-            add(el('label', 'inline-field'), el('span', '', 'Auto'), auto),
-        );
-        if (focus)
-            Array.from(controls.querySelectorAll<HTMLElement>('[data-control]'))
-                .find((n) => n.dataset.control === focus)
-                ?.focus();
     }
     function renderStatus() {
         footer.replaceChildren();
