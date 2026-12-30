@@ -2,6 +2,16 @@
 
 ## Release status
 
+- Core 0.5.1: [PR #1](https://github.com/VitProg/forge-ecs/pull/1) merged, full CI passed and [GitHub release](https://github.com/VitProg/forge-ecs/releases/tag/v0.5.1) published with the core tarball. The npm trusted-publishing attempt was rejected with registry E404; registry publication still requires account access/configuration.
+- DevTools 0.1.0: [GitHub release](https://github.com/VitProg/forge-ecs-devtools/releases/tag/v0.1.0) published with the extension ZIP, adapter tarball and SHA-256 checksums. The dropdown fix and release build passed 36 tests and GitHub CI.
+- npm adapter publication: pending authentication for the first publication; local `npm whoami` returned 401.
+- Chrome Web Store: not submitted. Google requires reauthentication; a representative real screenshot and listing submission remain to be completed.
+- Website: the [English](https://vitprog.github.io/forge-ecs/devtools), [Russian](https://vitprog.github.io/forge-ecs/ru/devtools) and [Spanish](https://vitprog.github.io/forge-ecs/es/devtools) guides were deployed through the existing GitHub Pages workflow. The separate VPS build is prepared by that workflow; it does not deploy to the custom-domain VPS.
+
+The initial Chrome smoke test was approved by the user. Source releases, registry publication and store approval are separate states. The attached tarballs can be installed directly while registry access is resolved.
+
+## Release status
+
 - Core 0.5.1: [PR #1](https://github.com/VitProg/forge-ecs/pull/1) merged, full CI passed and [GitHub release](https://github.com/VitProg/forge-ecs/releases/tag/v0.5.1) published with a core tarball. The npm trusted-publishing attempt was rejected with registry E404; registry publication still requires account access/configuration.
 - DevTools 0.1.0: the dropdown fix passed 36 tests and GitHub CI. ZIP, icons and adapter tarball are prepared for the source release.
 - Adapter npm publication: pending authentication for the first publication; local `npm whoami` returned 401.
