@@ -4,11 +4,24 @@
 
 Chrome DevTools extension and an optional development integration package for [ForgeECS](https://github.com/VitProg/forge-ecs).
 
-**Status: implementation ready for manual Chrome review.** The adapter, eight panel screens, diagnostic sources, fixtures and packaging are implemented. Automated validation is described below. The extension has not yet been reviewed in real Chrome; npm and Chrome Web Store releases are pending.
+**Version: 0.1.0.** The initial Chrome workflow has been reviewed by the user. This release fixes dropdowns closing during automatic refresh. The adapter, eight panel screens, diagnostics, fixtures and packaging pass automated validation. npm and Chrome Web Store publication status is tracked in [the release guide](docs/release.md).
+
+## Release installation
+
+Download the extension ZIP and adapter tarball from [GitHub Releases](https://github.com/VitProg/forge-ecs-devtools/releases/tag/v0.1.0). Extract the ZIP, enable Developer mode at `chrome://extensions` and load the extracted directory unpacked.
+
+Use core 0.5.1 or later for native scans and exact event/state diagnostics. While npm publication awaits authorization, download the core tarball from [its release](https://github.com/VitProg/forge-ecs/releases/tag/v0.5.1) and install both downloaded packages directly:
+
+```sh
+npm install ./forge-ecs-core-0.5.1.tgz
+npm install --save-dev ./forge-ecs-devtools-0.1.0.tgz
+```
+
+Then follow [core integration](docs/core-integration.md) to register worlds behind a development guard. The Chrome Web Store listing is not yet published.
 
 ## Build and try
 
-Use Node 24 and npm. For native bounded scans and exact event/state diagnostics, build the matching [core source branch](https://github.com/VitProg/forge-ecs/tree/codex/devtools-observers) in a sibling `forge-ecs` checkout first. CI pins the exact core commit. The published core package may not contain those APIs yet.
+Use Node 24 and npm. For source development, build core 0.5.1 or later in a sibling `forge-ecs` checkout first. CI pins the matching core source. The adapter's legacy public-interface fallback has fewer capabilities.
 
 ```sh
 npm ci --ignore-scripts
@@ -20,7 +33,7 @@ npm run dev
 
 Open the printed fixture URL (normally `http://localhost:5173`). In `chrome://extensions`, enable Developer mode and load `dist/chrome` unpacked. Open the fixture's DevTools and select **ForgeECS**. The fixture has two worlds, real data and controls for exercising the panel. `npm run preview:panel` is a clearly marked offline UI preview, separate from the real extension bridge.
 
-The extension archive is `dist/forge-ecs-devtools-chrome.zip`; local adapter/core tarballs are in `dist/tarballs`. The core tarball is a source-preview build, not a new registry release. `npm run check:pack` tests a fresh tarball consumer. Build/test commands never publish packages.
+The extension archive is `dist/forge-ecs-devtools-chrome.zip`; local adapter/core tarballs are in `dist/tarballs`. `npm run check:pack` tests a fresh tarball consumer. Build/test commands never publish packages.
 
 ## Features
 

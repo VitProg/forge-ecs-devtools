@@ -1,6 +1,6 @@
 # Implementation and acceptance status
 
-Updated 2026-12-30. The implementation uses three `gpt-6-luna` agents with medium reasoning, plus the integrator. Per the user's latest instruction, real Chrome review happens after development, without a pause at T09. This report separates implemented code, automated evidence and outstanding acceptance.
+Updated 2026-12-30. The user tested the first version in Chrome and approved release, reporting only dropdowns closing on polling. That issue is fixed with a stable-node regression test. The implementation uses three `gpt-6-luna` agents with medium reasoning, plus the integrator. This report separates implemented code, automated evidence and extended acceptance; publication state is tracked in [the release guide](release.md).
 
 ## Task ledger
 
@@ -53,4 +53,4 @@ The panel renders at most a bounded loaded page, rather than an unbounded DOM li
 
 Build the pinned native core, run `npm ci --ignore-scripts`, `npm run use:core -- <core-checkout>`, then `npm run check`, `npm run report`, and `npm run package:extension`. See [verification](verification.md) for the manual checklist and [core integration](core-integration.md) for opt-in setup and legacy limits.
 
-No npm release, Chrome Web Store submission, browser FPS/heap certification or end-user acceptance is claimed by this source delivery.
+Initial user Chrome acceptance is recorded above. Browser FPS/heap certification and Chrome Web Store approval are not implied by that smoke test; registry and release publication states are tracked separately.

@@ -5,12 +5,12 @@
 Local validation on 2026-12-30 used Node 24.24.0 on Windows x64 and core commit [`db59b20`](https://github.com/VitProg/forge-ecs/commit/db59b20523bd71bd93a45e65ae56e7594cd272e2), proposed in [core PR #1](https://github.com/VitProg/forge-ecs/pull/1). The core's full GitHub CI also passed for that commit.
 
 - 154 core tests, declaration/consumer type checks and changed-file ESLint/format checks passed.
-- 35 DevTools tests passed, including runtime-backed DOM integration, native captures, City lifecycle and relation-page regression tests.
+- 36 DevTools tests passed, including runtime-backed DOM integration, native captures, City lifecycle, relation-page regression tests and stable dropdown nodes across polling.
 - `npm run check` passed: strict types, extension/fixture builds, tests, eight production output-graph checks, and a fresh packed ESM/types consumer.
 - `npm run report` measured 100,000 dense / 10,000 sparse entities and bounded no-match scans; results and environment are in `reports/performance.json`.
 - `npm run package:extension` built the extension ZIP; its file listing was checked independently with the system archive reader.
 
-The native core APIs are committed on a separate source branch. This does not claim that they have been merged into the core's main branch or published to npm.
+The initial source checks above preceded the core 0.5.1 release. Current publication state is recorded in [the release guide](release.md), separately from the automated test results.
 
 ## Automated verification
 
@@ -26,7 +26,7 @@ The legacy compatibility test disables the new native methods on the local core 
 
 ## Manual Chrome review
 
-The user requested this review after implementation. It is intentionally not claimed as completed by automated tests.
+The user tested the initial version in real Chrome and approved it, reporting only dropdowns closing during automatic refresh. The fix keeps the same select/option nodes during unchanged polls and has a DOM regression test covering focus, options and changing selections. This user smoke test does not constitute a complete browser performance, heap-retainer or accessibility audit. The extended checklist remains below.
 
 1. Run the Vite fixture and load `dist/chrome` through `chrome://extensions` → Developer mode → Load unpacked.
 2. Open the fixture's DevTools and select ForgeECS. Select Alpha/Beta and inspect numeric/object/tag/Multi/relation data. Follow links and open Graph.

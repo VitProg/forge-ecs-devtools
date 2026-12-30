@@ -3,13 +3,17 @@
   "extensionFiles": [
     "dist\\chrome\\assets\\devtools-CNzT4oJr.js",
     "dist\\chrome\\assets\\modulepreload-polyfill-BnyTyFZV.js",
-    "dist\\chrome\\assets\\panel-Cq9bLhtj.js",
+    "dist\\chrome\\assets\\panel-CKi-pM8P.js",
     "dist\\chrome\\assets\\panel-qjqkslb1.css",
     "dist\\chrome\\assets\\preview-CWrl-A3G.js",
     "dist\\chrome\\devtools.html",
     "dist\\chrome\\forge.svg",
+    "dist\\chrome\\icons\\forge-128.png",
+    "dist\\chrome\\icons\\forge-16.png",
+    "dist\\chrome\\icons\\forge-32.png",
+    "dist\\chrome\\icons\\forge-48.png",
     "dist\\chrome\\manifest.json",
     "dist\\chrome\\panel.html"
   ],
-  "createdAt": "2026-12-30T17:03:22.210Z"
+  "createdAt": "2026-12-30T22:53:50.191Z"
 }

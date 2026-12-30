@@ -2,7 +2,15 @@
     "manifest_version": 3,
     "name": "ForgeECS DevTools",
     "version": "0.1.0",
-    "description": "Read-only ForgeECS inspection",
+    "description": "Inspect registered ForgeECS worlds, entities, state and diagnostics in Chrome DevTools.",
     "devtools_page": "devtools.html",
-    "permissions": ["storage"]
+    "permissions": [
+        "storage"
+    ],
+    "icons": {
+        "16": "icons/forge-16.png",
+        "32": "icons/forge-32.png",
+        "48": "icons/forge-48.png",
+        "128": "icons/forge-128.png"
+    }
 }

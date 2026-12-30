@@ -4,11 +4,24 @@
 
 Chrome DevTools extension and an optional development integration package for [ForgeECS](https://github.com/VitProg/forge-ecs).
 
-**Статус: реализация подготовлена к ручной проверке в Chrome.** Готовы адаптер, восемь экранов, диагностические источники, fixtures и сборка пакетов. Реальный Chrome ещё не проверен; публикации в npm и Chrome Web Store не выполнены.
+**Версия: 0.1.0.** Пользователь проверил первую версию в Chrome. В релизе исправлено закрытие селектов при автообновлении. Адаптер, восемь экранов, диагностика, fixtures и упаковка проходят автоматические проверки. Состояние npm/Chrome Web Store публикаций — в [инструкции выпуска](docs/release.md).
+
+## Установка релиза
+
+ZIP расширения и tarball адаптера доступны через [GitHub Releases](https://github.com/VitProg/forge-ecs-devtools/releases/tag/v0.1.0). Распакуйте ZIP и загрузите папку через `chrome://extensions` → Developer mode → Load unpacked.
+
+Для native scans и точных event/state diagnostics нужен core 0.5.1+. Пока npm-публикация ожидает авторизации, скачайте core tarball из [его релиза](https://github.com/VitProg/forge-ecs/releases/tag/v0.5.1) и установите оба пакета напрямую:
+
+```sh
+npm install ./forge-ecs-core-0.5.1.tgz
+npm install --save-dev ./forge-ecs-devtools-0.1.0.tgz
+```
+
+Далее подключите миры по [инструкции](docs/core-integration.md), обязательно внутри development guard. В Chrome Web Store расширение ещё не опубликовано.
 
 ## Сборка и запуск
 
-Нужны Node 24 и npm. Для bounded scans и точных event/state diagnostics сначала соберите [исходную ветку core](https://github.com/VitProg/forge-ecs/tree/codex/devtools-observers) в соседнем каталоге `forge-ecs`. CI закрепляет точный commit. Опубликованный core может ещё не содержать эти API.
+Нужны Node 24 и npm. Для разработки из исходников соберите core 0.5.1+ в соседнем каталоге `forge-ecs`. CI закрепляет соответствующий source commit. Legacy fallback старого core предоставляет меньше возможностей.
 
 ```sh
 npm ci --ignore-scripts
@@ -20,7 +33,7 @@ npm run dev
 
 Откройте адрес fixture из терминала (обычно `http://localhost:5173`). В `chrome://extensions` включите Developer mode, выберите Load unpacked → `dist/chrome`, затем вкладку ForgeECS в DevTools страницы. В fixture есть два мира и реальные данные. `npm run preview:panel` показывает отдельно помеченный offline preview.
 
-Архив расширения: `dist/forge-ecs-devtools-chrome.zip`; локальные tarballs: `dist/tarballs`. Core tarball собран из исходников и не является новым npm-релизом. `npm run check:pack` проверяет новую установку из tarballs. Сборка и тесты ничего не публикуют.
+Архив расширения: `dist/forge-ecs-devtools-chrome.zip`; локальные tarballs: `dist/tarballs`. `npm run check:pack` проверяет новую установку из tarballs. Сборка и тесты ничего не публикуют.
 
 ## Реализовано
 

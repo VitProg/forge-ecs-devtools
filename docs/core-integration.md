@@ -35,7 +35,7 @@ Register system IDs and wrap the actual callback with `connection.instrumentSyst
 
 ## Native diagnostics
 
-The core changes in this workspace provide these optional public APIs. They require a core build containing the changes. The published `0.5.0` package may lack them.
+Core 0.5.1 and later provide these optional public APIs. Core 0.5.0 uses the legacy fallback and cannot provide native send/dispatch capture.
 
 - `world.scanEntities({ cursor, limit, maxVisited })` reads live entity wrappers while bounding inspected slots. Pass the returned `nextCursor` unchanged to continue. Cursors contain a native world identity and structural version and are invalid after structural changes. They are not wire-format handles.
 - `world.scanRelations(definition, entityOrGid, { direction, cursor, limit, maxVisited })` reads a bounded page of neighbor GIDs. Outgoing scans return targets and incoming scans return sources. Pass the opaque `nextCursor` unchanged to the next call. It is single-use and bound to the world, descriptor, entity, direction and structural version. Discard it after a structural change.
