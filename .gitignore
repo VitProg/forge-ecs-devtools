@@ -1,0 +1,11 @@
+node_modules/
+dist/
+coverage/
+.cache/
+.profiles/
+.env
+.env.*
+!.env.example
+*.tgz
+*.log
+.DS_Store
