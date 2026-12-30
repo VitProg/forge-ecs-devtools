@@ -1,26 +1,31 @@
 # ForgeECS DevTools
 
+[Русский](README.ru.md)
+
 Chrome DevTools extension and an optional development integration package for [ForgeECS](https://github.com/VitProg/forge-ecs).
 
-**Статус: проектирование.** В репозитории пока находятся ТЗ, полный план реализации и технические чеклисты. Готовых npm-пакета и Chrome extension ещё нет.
+**Status: planning.** This repository currently contains the specification, implementation plan, and technical checklists. No npm package or Chrome extension has been released yet.
 
-## Документы
+## Documentation
 
-- [Полный план: 38 задач](docs/chrome-devtools-implementation-plan.ru.md).
-- [Подробные технические чеклисты](docs/chrome-devtools-work-checklists.ru.md) — подэтапы задач, не отдельные назначения.
-- [Техническое задание и описание интерфейсов](docs/chrome-devtools.ru.md).
-- UI-сценарии референсов описаны текстом в ТЗ. Исходные игровые скриншоты не публикуются.
+The detailed planning documents are currently in Russian:
 
-## Направление
+- [Implementation plan: 38 tasks](docs/chrome-devtools-implementation-plan.ru.md).
+- [Technical checklists](docs/chrome-devtools-work-checklists.ru.md) — steps within the main tasks, not separate assignments.
+- [Specification and interface descriptions](docs/chrome-devtools.ru.md).
 
-Внешний npm adapter `@forge-ecs/devtools` явно регистрирует миры, типы, state/resources и необходимые readers/projectors. Chrome extension читает ограниченные snapshots через версионированный протокол.
+The specification describes the reference UI workflows in text. Original game screenshots are not included.
 
-Development-интеграция подключается отдельно и исключается из штатной production-сборки по проверенной build recipe. Основная ECS-библиотека не зависит от DevTools; небольшие public API дополнения рассматриваются только для подтверждённых ограничений.
+## Design
 
-Цель — полный read-only inspection и diagnostics: Entities/Queries/Relations, Resources, State Explorer/Change Log, Events, Systems profiling, настройки и dev/prod-интеграция. Первая рабочая версия будет этапом пользовательской проверки в браузере; работа продолжается до полного функционала.
+The planned `@forge-ecs/devtools` adapter will explicitly register worlds, types, state, resources, and the required readers or projectors. The Chrome extension will read bounded snapshots through a versioned protocol.
 
-## Порядок работы
+Development integration will be loaded separately and excluded from normal production builds using verified build recipes. The core ECS library will remain independent of DevTools; small public API additions will be considered only for demonstrated limitations.
 
-Начало реализации — T01. У каждой задачи есть зависимости, законченный результат и критерии приёмки. Статусы реализации пока `todo`.
+The goal is full read-only inspection and diagnostics: Entities, Queries, Relations, Resources, State Explorer and Change Log, Events, Systems profiling, settings, and development/production integration. The first working version will be a browser review checkpoint, followed by implementation of the complete feature set.
 
-Первая пользовательская проверка — T09. Полная приёмка и выпуск — T37/T38. Публикация планов в этом репозитории не означает выпуск продукта.
+## Implementation
+
+Implementation starts with T01. Each task has dependencies, a concrete outcome, and acceptance criteria. All implementation tasks are currently marked `todo`.
+
+The first user review is T09. Full acceptance and release are T37/T38. Publishing these plans does not constitute a product release.
