@@ -1,0 +1,41 @@
+import { pathToFileURL } from 'node:url';
+import assert from 'node:assert/strict';
+const { createWorld, event } = await import(pathToFileURL(process.argv[2]));
+const saved = Object.getOwnPropertyDescriptor(globalThis, 'performance');
+let clockCalls = 0;
+Object.defineProperty(globalThis, 'performance', { configurable: true, value: { now() { return ++clockCalls; } } });
+try {
+  const world = createWorld();
+  const e = event();
+  let regular = 0, limited = 0, handled = 0;
+  world.systems.addUpdate(() => regular++);
+  world.systems.addRateLimitedUpdate(2, () => limited++);
+  world.systems.addEventReceiver(e, () => handled++);
+  world.initialize();
+  world.update(0.25);
+  assert.equal(clockCalls, 0);
+  const a = [], b = [];
+  const offA = world.systems.observeExecutions(x => a.push(x));
+  const offB = world.systems.observeExecutions(x => b.push(x));
+  world.update(0.25);
+  assert.equal(a.length, 2, 'regular and rate-limited, no event callbacks when empty');
+  world.sendEvent(e, 1); world.sendEvent(e, 2);
+  world.update(0.25);
+  assert.equal(a.length, 5, 'regular and two event callbacks');
+  assert.equal(b.length, a.length);
+  assert.equal(clockCalls, 2 * a.length);
+  offA(); offA();
+  world.update(0.25);
+  assert.equal(a.length, 5);
+  assert.equal(b.length, 7);
+  const before = clockCalls;
+  offB(); offB();
+  world.sendEvent(e, 3);
+  world.update(0.25);
+  assert.equal(clockCalls, before, 'no clocks after last unsubscribe');
+  assert.equal(regular, 5); assert.equal(limited, 2); assert.equal(handled, 3);
+  world.dispose();
+  console.log(JSON.stringify({ disabledClockCalls: 0, restoredClockCalls: 0, observedExecutions: b.length, regular, limited, handled }));
+} finally {
+  Object.defineProperty(globalThis, 'performance', saved);
+}

@@ -1,8 +1,8 @@
-import type { CaptureInfo } from '@forge-ecs/devtools/protocol';
+import type { CaptureInfo, EventInfo } from '@forge-ecs/devtools/protocol';
 import { el, add, button, search, note, section, copy, jsonText } from '../dom';
 import { page, paging, rows, split, heading, fail } from './shared';
 import { asArray, type Context, type View } from '../types';
-type Channel = { id: string; label: string };
+type Channel = EventInfo;
 export class Channels implements View {
     element = el('div', 'view');
     private panes = split();
@@ -66,6 +66,7 @@ export class Channels implements View {
                         this.last = '';
                         void this.refresh();
                     },
+                    (x) => x.description ?? x.label,
                 ),
                 paging(
                     p,
@@ -92,6 +93,7 @@ export class Channels implements View {
             add(
                 d,
                 el('h2', '', x.label),
+                x.description ? el('p', 'muted', x.description) : null,
                 el('code', '', x.id),
                 note(
                     cap

@@ -104,6 +104,7 @@ export function rows<T>(
     secondary: (item: T) => string,
     selected: string | undefined,
     choose: (item: T) => void,
+    tooltip?: (item: T) => string,
 ): HTMLElement {
     const wrap = el('div', 'rows');
     wrap.setAttribute('role', 'listbox');
@@ -115,7 +116,7 @@ export function rows<T>(
         b.dataset.focus = k;
         b.setAttribute('role', 'option');
         b.setAttribute('aria-selected', String(k === selected));
-        b.title = label(item);
+        b.title = tooltip?.(item) ?? label(item);
         add(b, el('span', 'row-name', label(item)), el('span', 'row-meta', secondary(item)));
         wrap.append(b);
     }

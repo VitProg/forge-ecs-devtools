@@ -269,6 +269,10 @@ export function detailView(ctx: Context, raw: unknown): HTMLElement {
             ctx.settings.expand,
         );
         group.dataset.foldKey = 'component:' + c.descriptorId;
+        if (descriptor?.description) {
+            group.querySelector('summary')!.title = descriptor.description;
+            content.prepend(el('p', 'muted', descriptor.description));
+        }
         box.append(group);
     }
     if (!d.components?.length) box.append(note('No registered components captured'));

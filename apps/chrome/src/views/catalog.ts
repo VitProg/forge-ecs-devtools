@@ -412,6 +412,7 @@ export class Catalog implements View {
                             this.detailSig = '';
                             void this.refresh();
                         },
+                        (i) => i.description ?? i.label,
                     ),
                 );
                 wrap.append(
@@ -463,6 +464,7 @@ export class Catalog implements View {
             ]);
             const actions = el('div', 'inspector-actions');
             add(box, el('h2', '', String(info.label ?? this.selected)), actions);
+            if (typeof info.description === 'string') box.append(el('p', 'muted', info.description));
             actions.append(actionButton('Copy metadata', () => copy(jsonText(info)), 'copy'));
             if (this.kind === 'state') {
                 add(
