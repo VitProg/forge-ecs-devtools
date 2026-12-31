@@ -11,6 +11,7 @@ import { ChromeTransport, TransportError, type Target } from './transport';
 import { Scheduler } from './scheduler';
 import { el, add, button, select, note, copy } from './dom';
 import { loadSettings, saveSettings, defaults } from './settings';
+import { observeTheme, type ThemeObserver } from './theme';
 import { page } from './views/shared';
 import { Entities } from './views/entity';
 import { Queries } from './views/queries';
@@ -76,7 +77,7 @@ export async function mountPanel(options: PanelOptions = {}) {
     add(top, logo, controls);
     nav.setAttribute('role', 'tablist');
     nav.setAttribute('aria-label', 'DevTools sections');
-    add(app, top, nav, main, footer);
+    add(app, nav, top, main, footer);
     const chromeTransport = options.request
         ? undefined
         : new ChromeTransport(chrome.devtools.inspectedWindow);
@@ -96,8 +97,16 @@ export async function mountPanel(options: PanelOptions = {}) {
         if (!r.ok) throw new TransportError(r.error?.code ?? 'runtime', r.error?.message ?? 'Request failed');
         return r;
     }
+    let themeObserver: ThemeObserver | undefined;
+    let themePreference: Settings['theme'] | undefined;
     function applyTheme() {
-        document.documentElement.dataset.theme = settings.theme;
+        if (themePreference !== settings.theme) {
+            themeObserver?.dispose();
+            themePreference = settings.theme;
+            themeObserver = observeTheme(settings.theme, (theme) => {
+                document.documentElement.dataset.theme = theme;
+            });
+        } else themeObserver?.refresh();
         document.documentElement.dataset.density = settings.density;
     }
     function applySettings() {
@@ -525,7 +534,10 @@ export async function mountPanel(options: PanelOptions = {}) {
     scheduler.refresh();
     const onNavigate = () => resetScope();
     if (!options.request) chrome.devtools.network.onNavigated.addListener(onNavigate);
-    const visibility = () => scheduler.setVisible(!document.hidden);
+    const visibility = () => {
+        if (!document.hidden) themeObserver?.refresh();
+        scheduler.setVisible(!document.hidden);
+    };
     const keydown = (e: KeyboardEvent) => {
         if (e.key === 'Escape') {
             const active = document.activeElement as HTMLElement;
@@ -537,6 +549,7 @@ export async function mountPanel(options: PanelOptions = {}) {
     const ageTimer = setInterval(renderStatus, 1000);
     return {
         dispose() {
+            themeObserver?.dispose();
             scheduler.dispose();
             view?.dispose?.();
             clearInterval(ageTimer);

@@ -1,5 +1,9 @@
 # Verification and limits
 
+## 0.1.1 interface refresh
+
+The compact neutral theme passed 43 tests, including DevTools host theme precedence, explicit light/dark overrides, live theme changes and listener cleanup. Chrome preview was visually checked in dark/light modes at 1280×800 and in a 400×800 dock layout. Both sizes had no document-level horizontal overflow. The dropdown identity regression remains covered. The adapter and inspection protocol are unchanged.
+
 ## Source delivery validation
 
 Local validation on 2026-12-30 used Node 24.24.0 on Windows x64 and core commit [`db59b20`](https://github.com/VitProg/forge-ecs/commit/db59b20523bd71bd93a45e65ae56e7594cd272e2), proposed in [core PR #1](https://github.com/VitProg/forge-ecs/pull/1). The core's full GitHub CI also passed for that commit.

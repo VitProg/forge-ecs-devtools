@@ -4,17 +4,17 @@
 
 Chrome DevTools extension and an optional development integration package for [ForgeECS](https://github.com/VitProg/forge-ecs).
 
-**Version: 0.1.0.** The initial Chrome workflow has been reviewed by the user. This release fixes dropdowns closing during automatic refresh. The adapter, eight panel screens, diagnostics, fixtures and packaging pass automated validation. npm and Chrome Web Store publication status is tracked in [the release guide](docs/release.md).
+**Version: 0.1.1.** The panel uses compact Chrome DevTools-style light/dark themes and follows the host DevTools theme in `system` mode. Dropdowns remain stable during automatic refresh. The adapter, eight panel screens, diagnostics, fixtures and packaging pass automated validation. npm and Chrome Web Store publication status is tracked in [the release guide](docs/release.md).
 
 ## Release installation
 
-Download the extension ZIP and adapter tarball from [GitHub Releases](https://github.com/VitProg/forge-ecs-devtools/releases/tag/v0.1.0). Extract the ZIP, enable Developer mode at `chrome://extensions` and load the extracted directory unpacked.
+Download the extension ZIP and adapter tarball from [GitHub Releases](https://github.com/VitProg/forge-ecs-devtools/releases/tag/v0.1.1). Extract the ZIP, enable Developer mode at `chrome://extensions` and load the extracted directory unpacked.
 
 Use core 0.5.1 or later for native scans and exact event/state diagnostics. While npm publication awaits authorization, download the core tarball from [its release](https://github.com/VitProg/forge-ecs/releases/tag/v0.5.1) and install both downloaded packages directly:
 
 ```sh
 npm install ./forge-ecs-core-0.5.1.tgz
-npm install --save-dev ./forge-ecs-devtools-0.1.0.tgz
+npm install --save-dev ./forge-ecs-devtools-0.1.1.tgz
 ```
 
 Then follow [core integration](docs/core-integration.md) to register worlds behind a development guard. The Chrome Web Store listing is not yet published.

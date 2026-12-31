@@ -3,16 +3,16 @@
 ## Release status
 
 - Core 0.5.1: [PR #1](https://github.com/VitProg/forge-ecs/pull/1) merged, full CI passed and [GitHub release](https://github.com/VitProg/forge-ecs/releases/tag/v0.5.1) published with the core tarball. The npm trusted-publishing attempt was rejected with registry E404; registry publication still requires account access/configuration.
-- DevTools 0.1.0: [GitHub release](https://github.com/VitProg/forge-ecs-devtools/releases/tag/v0.1.0) published with the extension ZIP, adapter tarball and SHA-256 checksums. The dropdown fix and release build passed 36 tests and GitHub CI.
+- DevTools 0.1.1: compact Chrome DevTools-style theme refresh, packaged as an extension ZIP and adapter tarball. The build passed 43 tests, native theme lifecycle checks and production isolation. See [GitHub Releases](https://github.com/VitProg/forge-ecs-devtools/releases) for downloadable artifacts; 0.1.0 is retained as the initial release.
 - npm adapter publication: pending authentication for the first publication; local `npm whoami` returned 401.
-- Chrome Web Store: not submitted. Icons, [a real fixture screenshot](store-assets/entities-1280x800.png), privacy policy and listing copy are prepared. Google requires reauthentication before upload and submission.
+- Chrome Web Store: not submitted. Icons, [dark](store-assets/entities-dark-1280x800.png)/[light](store-assets/entities-light-1280x800.png) UI preview screenshots, privacy policy and listing copy are prepared. Google requires reauthentication before upload and submission.
 - Website: the [English](https://vitprog.github.io/forge-ecs/devtools), [Russian](https://vitprog.github.io/forge-ecs/ru/devtools) and [Spanish](https://vitprog.github.io/forge-ecs/es/devtools) guides were deployed through the existing GitHub Pages workflow. The separate VPS build is prepared by that workflow; it does not deploy to the custom-domain VPS.
 
 The initial Chrome smoke test was approved by the user. Source releases, registry publication and store approval are separate states. The attached tarballs can be installed directly while registry access is resolved.
 
 ## Versions and artifacts
 
-The intended release is ForgeECS core **0.5.1**, npm adapter **0.1.0**, and Chrome extension **0.1.0**. Verify the actual manifests and the exact source revisions before publishing. The adapter has a peer dependency on core. Full functionality requires the native scan and observer APIs in core 0.5.1.
+The current release is ForgeECS core **0.5.1**, npm adapter **0.1.1**, and Chrome extension **0.1.1**. Verify the actual manifests and the exact source revisions before publishing. The adapter has a peer dependency on core. Full functionality requires the native scan and observer APIs in core 0.5.1.
 
 The extension is distributed as an unsigned ZIP for unpacked testing or Chrome Web Store upload. No custom signing key or CRX signing step is configured. Chrome Web Store distribution is managed by the store.
 
@@ -37,8 +37,8 @@ Load `dist/chrome` as an unpacked extension in Chrome's extensions page with Dev
 Verify npm ownership and authentication with `npm whoami`. Confirm that the version is available and that the published package contents match the tested tarball. Publish core 0.5.1 from the verified core checkout first, then adapter 0.1.0 from its verified tarball. Use the core repository’s configured trusted-publishing workflow where available. A first adapter publication may require an authenticated npm account with permission for the scope. For example, after a dry run
 
 ```sh
-npm publish ./dist/tarballs/forge-ecs-devtools-0.1.0.tgz --access public --provenance=false --dry-run
-npm publish ./dist/tarballs/forge-ecs-devtools-0.1.0.tgz --access public --provenance=false
+npm publish ./dist/tarballs/forge-ecs-devtools-0.1.1.tgz --access public --provenance=false --dry-run
+npm publish ./dist/tarballs/forge-ecs-devtools-0.1.1.tgz --access public --provenance=false
 ```
 
 These commands publish externally only when explicitly run by an authorized publisher. Use the organization's configured authentication and 2FA or trusted publishing. Provenance requires a supported CI configuration and is not asserted for a local publish. See [npm publishing](https://docs.npmjs.com/cli/v11/commands/npm-publish/) and [provenance](https://docs.npmjs.com/generating-provenance-statements/).

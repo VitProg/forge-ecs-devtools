@@ -73,7 +73,7 @@ export function valueTree(
             root,
             el(
                 'code',
-                'scalar',
+                'scalar scalar-' + (node.value === null ? 'null' : typeof node.value),
                 typeof node.value === 'string' ? JSON.stringify(node.value) : String(node.value),
             ),
         );
