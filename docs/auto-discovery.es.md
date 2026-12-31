@@ -2,8 +2,6 @@
 
 [English](auto-discovery.md) · [Русский](auto-discovery.ru.md)
 
-Esta API nueva está en el código fuente y todavía no forma parte del adaptador npm 0.1.2. También requiere un core con `World.getCatalog()`. La publicación de core es independiente.
-
 ```ts
 const connection = attachDevtools(world);
 ```

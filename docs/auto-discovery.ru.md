@@ -2,8 +2,6 @@
 
 [English](auto-discovery.md) · [Español](auto-discovery.es.md)
 
-Это новый API исходников. В опубликованном адаптере npm 0.1.2 его ещё нет. Нужен также core с публичным методом `World.getCatalog()`; core выпускается отдельно.
-
 ```ts
 const connection = attachDevtools(world);
 ```

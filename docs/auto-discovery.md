@@ -2,8 +2,6 @@
 
 [Русский](auto-discovery.ru.md) · [Español](auto-discovery.es.md)
 
-This source change is not part of npm adapter 0.1.2. It requires the new public `World.getCatalog()` API from the accompanying core change. Core publication remains separate.
-
 ```ts
 const connection = attachDevtools(world);
 ```
