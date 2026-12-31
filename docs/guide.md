@@ -4,20 +4,11 @@
 
 ForgeECS DevTools is a read-only Chrome DevTools panel for inspecting worlds, entities, queries, resources, state, events and systems. It has two parts: a Chrome extension and the optional `@forge-ecs/devtools` development adapter in your application. Installing the extension alone does not expose a world.
 
-The supported free distribution is **GitHub Releases + Load unpacked**. No Chrome Web Store account or payment is needed to install this build. The screenshots below show the actual panel with its explicitly labelled **Preview fixture** data; they illustrate the interface, not a live gameplay recording or Chrome's outer dock.
+The supported free distribution is **GitHub Releases + Load unpacked**. No Chrome Web Store account or payment is needed to install this build.
 
-## 1. Download matching artifacts
+## 1. Download the Chrome extension
 
-Open [GitHub Releases](https://github.com/VitProg/forge-ecs-devtools/releases) and read the selected release's compatibility notes. Download these files from **Assets**:
-
-| File | Purpose |
-| --- | --- |
-| `forge-ecs-devtools-chrome.zip` | Chrome extension |
-| `forge-ecs-devtools-<version>.tgz` | Application adapter |
-
-Use the extension and adapter from the same release. The automatically generated **Source code** ZIP is the source repository and is not the installable extension. npm registry installation is not required: install the downloaded adapter tarball directly. Keep your application's chosen core version; installing DevTools does not require publishing or automatically upgrading core.
-
-Core 0.5.0 supports the labelled public-query fallback and application marks. Bounded native scans and exact event-send/state-dispatch capture require a core build exposing the optional public diagnostic APIs described in [core integration](core-integration.md). Check capabilities rather than assuming a source version is available in npm. The previous core 0.5.1 GitHub release is not an installation source.
+Download `forge-ecs-devtools-chrome.zip` from [GitHub Releases](https://github.com/VitProg/forge-ecs-devtools/releases). Choose the extension ZIP under **Assets**, not the source-code archive. Install the application adapter from npm in step 3.
 
 ## 2. Install the Chrome extension
 
@@ -31,47 +22,28 @@ This is an unpacked installation. Chrome Web Store automatic updates do not appl
 
 ## 3. Install and register the adapter
 
-Run this in your application's root, substituting the actual downloaded file path:
+In your application's root, install the adapter from npm:
 
 ```sh
-npm install --save-dev ./forge-ecs-devtools-0.1.2.tgz
+npm install --save-dev @forge-ecs/devtools
 ```
 
-Register your existing world and the definitions you want to inspect. Use a compile-time development guard around the dynamic import and registration. The following Vite helper accepts the world from its owner and returns a cleanup function; it does not dispose the application world.
+Use `@forge-ecs/core` 0.5.2 or newer for the full feature set.
+
+Add the following to the module that creates your existing `world`:
 
 ```ts
-import type { World } from '@forge-ecs/core';
-
-export function connectDevelopmentTools(world: World) {
-    let disposed = false;
-    let connection: { dispose(): void } | undefined;
-
-    if (import.meta.env.DEV && typeof window !== 'undefined') {
-        void import('@forge-ecs/devtools').then(({ attachDevtools }) => {
-            if (disposed) return;
-            connection = attachDevtools({
-                enabled: true,
-                worlds: [{
-                    world,
-                    label: 'Game',
-                    observeCore: true,
-                    // Add your definitions, for example:
-                    // descriptors: [{ id: 'position', definition: Position }],
-                }],
-            });
-        }).catch(console.error);
-    }
-
-    const dispose = () => {
-        disposed = true;
-        connection?.dispose();
-    };
-    import.meta.hot?.dispose(dispose);
-    return dispose;
+if (import.meta.env.DEV) {
+    const { attachDevtools } = await import('@forge-ecs/devtools');
+    const connection = attachDevtools({
+        enabled: true,
+        worlds: [{ world, label: 'Game' }],
+    });
+    import.meta.hot?.dispose(() => connection.dispose());
 }
 ```
 
-Call `connectDevelopmentTools(world)` from the module that creates the world. Invoke its returned cleanup before destroying or replacing that world. The `disposed` check prevents a pending import from attaching after teardown. HMR cleanup is registered with the owning module.
+This connects the existing world. To inspect component values, add their definitions under `descriptors`; register resources, state and events only when needed. System wrappers are needed only for profiling. Dispose the connection before replacing or destroying the world. [Optional extended setup](https://forge-ecs.vikbite.eu/devtools-integration).
 
 Add stable IDs for components, tags, numeric/Multi definitions and relations under `descriptors`; register `resources`, `states`, `events` and `systems` separately. Empty catalogs produce empty corresponding views. Registration does not automatically discover private core storage. See [the complete integration example on the main site](https://forge-ecs.vikbite.eu/devtools) and [the adapter contract](../packages/devtools/CONTRACT.md) for projectors, aliases, providers and profiling.
 
@@ -81,9 +53,7 @@ Add stable IDs for components, tags, numeric/Multi definitions and relations und
 2. Open DevTools with F12 or Ctrl+Shift+I; on macOS use Cmd+Option+I.
 3. Select **ForgeECS**. If hidden, open the DevTools tab overflow menu `»`. If installed while DevTools was already open, close and reopen DevTools.
 4. Leave **Frame** on **Main frame**, then choose your registered **World**.
-5. Set **Auto** to the desired refresh interval, or use **Off** and the refresh icon. Selector and icon tooltips explain controls when compact layouts hide labels.
-
-At widths of 620px and above, list and details panes sit side by side, use their own scrollbars and fill the available height. Drag the divider to adjust their widths. On narrower panels, selecting an item opens its details; **Back to list** returns to the list. Component sections start open and retain manual open/closed state while the same selection refreshes.
+5. Set **Auto** to the desired refresh interval, or use **Off** and the refresh icon.
 
 ## 5. Inspect data
 
@@ -93,7 +63,7 @@ Review registered worlds, descriptor kinds and available counts. The refresh ico
 
 ### Entities
 
-Use **Filters** to choose **all**, **none** or **any** conditions. **All** requires every chosen type, **None** excludes chosen types, and a non-empty **Any** requires at least one. Click **Add component**, **Add tag** or **Add relation**, then search by name, ID or kind. Selected conditions appear as removable chips. The picker excludes selected types and displays at most 50 matches; refine the search when the catalog is large. These buttons add query conditions, not components to the game.
+Use **Filters** to choose **all**, **none** or **any** conditions. **All** requires every chosen type, **None** excludes chosen types, and a non-empty **Any** requires at least one. Click **Add component**, **Add tag** or **Add relation**, then search by name, ID or kind. Selected conditions appear as removable chips. These buttons add query conditions, not components to the game.
 
 ![Entities: a long list and a separate numeric, tag and Multi inspector](images/entities-dark.png)
 
@@ -117,7 +87,7 @@ Browse explicitly registered resources, presence metadata and captured values. A
 
 ![State Explorer with metadata and the captured value](images/state-dark.png)
 
-Use **Change log** for dispatch history when the registered core source supports it. Start recording **before** reproducing the action. Available batch metadata and committed/rolled-back outcomes describe captured dispatches; arbitrary field assignments are not reconstructed. **Copy metadata**, **Pin** and **Change log** share a compact action row.
+Use **Change log** for dispatch history when the registered core source supports it. Start recording **before** reproducing the action. Available batch metadata and committed/rolled-back outcomes describe captured dispatches; arbitrary field assignments are not reconstructed.
 
 ### Events
 
@@ -129,7 +99,7 @@ Register system metadata, wrap actual callbacks with `instrumentSystem` or syste
 
 ![Systems in the light theme; an uninstrumented system is explicitly labelled](images/systems-light.png)
 
-Timing covers synchronous wrapped calls, not asynchronous completion, rendering cost or the panel's polling requests. The screenshot deliberately shows **Not instrumented** rather than invented timings. Review call count and available last/mean/max/percentile statistics for instrumented sources.
+Timing covers synchronous wrapped calls, not asynchronous completion, rendering cost or the panel's polling requests. Review call count and available last/mean/max/percentile statistics for instrumented sources.
 
 ### Settings
 
@@ -169,7 +139,7 @@ Check **all** emitted JavaScript chunks, source maps and module graphs for the a
 
 ## Update or uninstall
 
-For an update, download the matching ZIP and adapter tarball from the new release. Close DevTools, replace files in the original extension folder, and click **Reload** on `chrome://extensions`. Keeping the same folder avoids unnecessarily replacing the unpacked installation. Alternatively remove the old extension and load a new folder; its local settings may reset. Install the new adapter tarball in the app, restart the development server and reopen DevTools. Updates are manual.
+For an update, download the extension ZIP from the new release. Close DevTools, replace files in the original extension folder, and click **Reload** on `chrome://extensions`. Keeping the same folder avoids unnecessarily replacing the unpacked installation. Alternatively remove the old extension and load a new folder; its local settings may reset. Run `npm install --save-dev @forge-ecs/devtools@latest` in the app, restart the development server and reopen DevTools. Updates are manual.
 
 To remove it, click **Remove** on `chrome://extensions`. Remove the adapter registration from your code and run `npm uninstall --save-dev @forge-ecs/devtools` in the application. Delete the extracted extension directory after removing the extension. Projectors, saved presets and copied/exported material should be handled according to the application's own data policy.
 

@@ -6,17 +6,17 @@
 
 ## Установка
 
-1. Скачайте ZIP расширения и .tgz адаптера из одного [GitHub Release](https://github.com/VitProg/forge-ecs-devtools/releases). Скачайте `forge-ecs-devtools-chrome.zip`, а не автоматически созданный Source code ZIP. Распакуйте его в постоянную папку.
+1. Скачайте ZIP расширения из [GitHub Release](https://github.com/VitProg/forge-ecs-devtools/releases). Скачайте `forge-ecs-devtools-chrome.zip`, а не автоматически созданный Source code ZIP. Распакуйте его в постоянную папку.
 2. Откройте `chrome://extensions`, включите **Developer mode**, нажмите **Load unpacked** и выберите папку, непосредственно содержащую `manifest.json`.
-3. В проекте приложения установите скачанный адаптер, указав фактический путь к файлу.
+3. В проекте приложения установите адаптер из npm:
 
 ```sh
-npm install --save-dev ./forge-ecs-devtools-0.1.2.tgz
+npm install --save-dev @forge-ecs/devtools
 ```
 
 4. Подключите мир внутри development guard по [инструкции интеграции](docs/core-integration.md). Откройте DevTools страницы и вкладку **ForgeECS**.
 
-Адаптер пока не опубликован в npm. Распространение расширения ведётся через GitHub Releases без Chrome Web Store. Core 0.5.0 поддерживает legacy fallback. Native scans и наблюдение dispatch доступны при использовании сборки core с соответствующими публичными API. Используйте ZIP и .tgz из одного релиза.
+Адаптер опубликован в [npm](https://www.npmjs.com/package/@forge-ecs/devtools). Распространение расширения ведётся через GitHub Releases без Chrome Web Store. Для полного набора возможностей используйте `@forge-ecs/core` 0.5.2 или новее.
 
 ## Руководства
 

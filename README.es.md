@@ -6,12 +6,12 @@ Panel de Chrome de solo lectura para inspeccionar mundos [ForgeECS](https://gith
 
 ## Empezar
 
-1. Descarga desde [GitHub Releases](https://github.com/VitProg/forge-ecs-devtools/releases) los archivos `forge-ecs-devtools-chrome.zip` y `forge-ecs-devtools-0.1.2.tgz` de **Assets**. Evita **Source code**.
+1. Descarga `forge-ecs-devtools-chrome.zip` desde **Assets** de [GitHub Releases](https://github.com/VitProg/forge-ecs-devtools/releases). Evita **Source code**.
 2. Extrae el ZIP, abre `chrome://extensions`, activa **Developer mode** y pulsa **Load unpacked**. Selecciona la carpeta con `manifest.json`.
-3. Instala el tarball descargado con `npm install --save-dev ./forge-ecs-devtools-0.1.2.tgz`, sustituyendo el nombre por el real. Conserva el core de tu aplicación o instala `@forge-ecs/core@0.5.0` para la ruta de compatibilidad.
+3. Instala el adaptador desde npm con `npm install --save-dev @forge-ecs/devtools`.
 4. Sigue [integración](docs/core-integration.md), inicia la aplicación en desarrollo y abre **ForgeECS** en DevTools.
 
-La distribución por GitHub es gratuita. El adaptador no requiere publicación en npm ni Chrome Web Store. Core 0.5.0 utiliza la ruta de compatibilidad. Las API nativas requieren el código fuente reciente del core.
+La distribución por GitHub es gratuita. El adaptador está disponible en [npm](https://www.npmjs.com/package/@forge-ecs/devtools). La extensión no requiere Chrome Web Store. Para todas las funciones, utiliza `@forge-ecs/core` 0.5.2 o posterior.
 
 ## Funciones
 

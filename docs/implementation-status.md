@@ -51,6 +51,8 @@ The panel renders at most a bounded loaded page, rather than an unbounded DOM li
 
 ## Panel usability follow-up
 
+- Adapter 0.1.2 is published to npm. Registry `latest`, release tarball shasum and a fresh registry installation/import were verified. User guides use npm installation and a short existing-world connection; the complete integration example is a separate optional reference.
+
 - The toolbar keeps a single row where possible: labels and brand text disappear progressively, while the official logo and tooltips remain.
 - Count, find-entities and copy-name table actions use labelled icon buttons. Inspector actions use a compact icon-and-text row.
 - At panel widths of 620px and above, lists and inspectors share a full-height split view with independent scrolling and a resizable divider. Narrow panels switch between list and details; polling preserves Back to list.

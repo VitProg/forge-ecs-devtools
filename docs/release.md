@@ -2,7 +2,7 @@
 
 ## Distribution
 
-ForgeECS DevTools is distributed free through [GitHub Releases](https://github.com/VitProg/forge-ecs-devtools/releases). Install the Chrome extension with **Load unpacked** and the adapter from the matching `.tgz`. Neither npm authentication nor a paid Chrome Web Store publisher account is required.
+ForgeECS DevTools is distributed free through [GitHub Releases](https://github.com/VitProg/forge-ecs-devtools/releases). Install the Chrome extension with **Load unpacked** and the adapter with `npm install --save-dev @forge-ecs/devtools`. Both are free.
 
 Release **0.1.2** includes responsive panes, searchable filters, stable foldouts and installation/usage guides in [English](guide.md), [Russian](guide.ru.md) and [Spanish](guide.es.md). The [screenshots](images/README.md) show public Preview fixture data with the official logo. Main-site guides are listed under optional packages: [English](https://forge-ecs.vikbite.eu/devtools), [Russian](https://forge-ecs.vikbite.eu/ru/devtools), [Spanish](https://forge-ecs.vikbite.eu/es/devtools).
 
@@ -33,6 +33,6 @@ The ZIP root contains `manifest.json`, HTML, assets and icons. GitHub's generate
 
 ## Optional future channels
 
-The adapter has not been published to npm. A future registry release requires an authenticated publisher with scope permission and the appropriate 2FA/trusted-publishing setup. Do not infer publication from a local tarball test.
+Adapter **0.1.2 is published to [npm](https://www.npmjs.com/package/@forge-ecs/devtools)**. Its registry shasum matches the GitHub release tarball. Future publications require scope permission and 2FA or correctly configured trusted publishing.
 
 Chrome Web Store is not part of this release. Its publisher registration, fee and review can be considered separately later. [Listing copy](store-listing.md) and the [privacy policy](privacy.md) remain available for that future process.

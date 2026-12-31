@@ -4,18 +4,16 @@
 
 El panel de Chrome inspecciona mundos ForgeECS registrados explícitamente. Es de solo lectura y funciona con el adaptador de desarrollo en la página.
 
-Las imágenes muestran el panel con datos de **Preview fixture**, identificado como tal. Ilustran la interfaz y no una captura de gameplay en vivo ni el área exterior de Chrome.
+## Instalación
 
-## Instalación gratuita desde GitHub
-
-1. Abre [GitHub Releases](https://github.com/VitProg/forge-ecs-devtools/releases). En **Assets**, descarga `forge-ecs-devtools-chrome.zip` y `forge-ecs-devtools-0.1.2.tgz` para la versión 0.1.2. Evita **Source code (zip)**, que contiene el repositorio. Comprueba las notas de la versión y conserva ambos archivos.
+1. Descarga `forge-ecs-devtools-chrome.zip` desde **Assets** de [GitHub Releases](https://github.com/VitProg/forge-ecs-devtools/releases). No elijas el archivo Source code.
 2. Extrae el ZIP en una carpeta permanente. Localiza la carpeta que contiene directamente `manifest.json`, `devtools.html`, `panel.html`, `assets` e `icons`. No selecciones el ZIP ni la carpeta superior. Mantén esa carpeta en su ubicación mientras la extensión esté instalada.
 3. Abre `chrome://extensions` en Chrome y activa **Developer mode**.
 4. Pulsa **Load unpacked** y selecciona la carpeta que contiene `manifest.json`. Chrome conservará la referencia a esa carpeta. Comprueba que aparece ForgeECS DevTools sin errores. Si la organización bloquea Developer mode, consulta al administrador.
-5. Instala el adaptador en tu aplicación con `npm install --save-dev ./forge-ecs-devtools-0.1.2.tgz`, sustituyendo el nombre por el archivo descargado. Conserva la versión de core que usa tu aplicación. Si necesitas instalar la versión compatible de npm, usa `npm install @forge-ecs/core@0.5.0`.
+5. Instala el adaptador desde npm: `npm install --save-dev @forge-ecs/devtools`.
 6. Registra el mundo como se explica en [integración](core-integration.md). Arranca la aplicación en desarrollo, abre DevTools de la página y elige **ForgeECS**. Si no aparece, revisa el menú » y vuelve a abrir DevTools. Selecciona Main frame y después World. Auto controla el intervalo de actualización y Off permite actualizar manualmente.
 
-Esta instalación no requiere Chrome Web Store ni publicación npm. El core 0.5.0 permite la ruta de compatibilidad mediante consultas públicas. Los escaneos y observadores nativos requieren las API disponibles en el código fuente del core más reciente. Para esas funciones, compila ese código y empaquétalo localmente si aún no hay un artefacto compatible disponible.
+La extensión se instala gratis desde GitHub y el adaptador está en [npm](https://www.npmjs.com/package/@forge-ecs/devtools). Para todas las funciones, utiliza `@forge-ecs/core` 0.5.2 o posterior.
 
 ## Integración y ciclo de vida
 
@@ -25,38 +23,20 @@ Al sustituir un mundo, desmontar la aplicación o recargar módulos mediante HMR
 
 En producción elimina tanto el import como el registro mediante una constante de compilación. En esbuild o webpack define una bandera literal según el modo de compilación. Comprueba el grafo y todos los chunks y mapas emitidos, y verifica que la página no expone el bridge. En SSR accede a `window` solo en el cliente.
 
-El siguiente helper recibe el mundo de su propietario y devuelve una función de limpieza. No destruye el mundo. Llama a la función devuelta antes de destruir o sustituir el mundo.
+Añade este código al módulo que crea tu `world` existente:
 
 ```ts
-import type { World } from '@forge-ecs/core';
-
-export function connectDevelopmentTools(world: World) {
-    let disposed = false;
-    let connection: { dispose(): void } | undefined;
-
-    if (import.meta.env.DEV && typeof window !== 'undefined') {
-        void import('@forge-ecs/devtools').then(({ attachDevtools }) => {
-            if (disposed) return;
-            connection = attachDevtools({
-                enabled: true,
-                worlds: [{
-                    world,
-                    label: 'Game',
-                    observeCore: true,
-                    // descriptors: [{ id: 'position', definition: Position }],
-                }],
-            });
-        }).catch(console.error);
-    }
-
-    const dispose = () => {
-        disposed = true;
-        connection?.dispose();
-    };
-    import.meta.hot?.dispose(dispose);
-    return dispose;
+if (import.meta.env.DEV) {
+    const { attachDevtools } = await import('@forge-ecs/devtools');
+    const connection = attachDevtools({
+        enabled: true,
+        worlds: [{ world, label: 'Game' }],
+    });
+    import.meta.hot?.dispose(() => connection.dispose());
 }
 ```
+
+Esto conecta el mundo existente. Para ver los valores de componentes, añade sus definiciones a `descriptors`. Registra recursos, estado y eventos cuando los necesites. Las envolturas de sistemas solo son necesarias para el perfilado. Llama a `connection.dispose()` antes de destruir o sustituir el mundo. [Configuración avanzada opcional](https://forge-ecs.vikbite.eu/es/devtools-integration).
 
 ## Pantallas
 
@@ -68,9 +48,9 @@ Selecciona un mundo en la barra superior. Revisa sus estadísticas y tipos regis
 
 ![Entidades en tema oscuro](images/entities-dark.png)
 
-Combina **All**, **None** y **Any** para exigir, excluir o aceptar alguno de los tipos. **Add component**, **Add tag** y **Add relation** abren selectores con búsqueda. Escribe parte del nombre, elige el resultado y elimina la condición si ya no la necesitas. Los tipos seleccionados se muestran aparte. El selector excluye los tipos ya elegidos. Hay hasta 50 opciones visibles, así que afina la búsqueda si hace falta.
+Combina **All**, **None** y **Any** para exigir, excluir o aceptar alguno de los tipos. **Add component**, **Add tag** y **Add relation** abren selectores con búsqueda. Escribe parte del nombre, elige el resultado y elimina la condición si ya no la necesitas. Los tipos seleccionados se muestran aparte.
 
-Las columnas cambian la presentación y no la pertenencia al resultado. Selecciona una entidad para inspeccionarla, fíjala o vuelve a selecciones anteriores. La selección puede quedar fuera del filtro. A partir de 620 px, lista y detalles ocupan paneles de altura completa con desplazamiento independiente y divisor ajustable. En paneles estrechos, **Back to list** vuelve a la lista. Las secciones empiezan abiertas y conservan su estado al actualizar la misma selección. Las secciones Numeric, Multi y Relations permiten explorar valores, entradas y vecinos. El grafo limita profundidad, nodos y aristas. Los índices Multi pueden cambiar al editar entradas.
+Las columnas cambian la presentación y no la pertenencia al resultado. Selecciona una entidad para inspeccionarla, fíjala o vuelve a selecciones anteriores. La selección puede quedar fuera del filtro. Las secciones Numeric, Multi y Relations permiten explorar valores, entradas y vecinos. El grafo limita profundidad, nodos y aristas. Los índices Multi pueden cambiar al editar entradas.
 
 ### Queries
 

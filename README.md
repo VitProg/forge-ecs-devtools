@@ -4,19 +4,19 @@
 
 Chrome DevTools extension and an optional development integration package for [ForgeECS](https://github.com/VitProg/forge-ecs).
 
-**Version: 0.1.2.** Compact light/dark Chrome DevTools themes, responsive list/inspector panes, stable dropdowns and foldouts, and searchable component/tag/relation filters. The adapter, panel, diagnostics and production isolation pass automated validation.
+**Version: 0.1.2.** Inspect worlds, entities, queries, resources, state, events and systems from Chrome DevTools.
 
 ## Release installation
 
-Download `forge-ecs-devtools-chrome.zip` and the matching adapter tarball from [GitHub Releases](https://github.com/VitProg/forge-ecs-devtools/releases). Extract the extension ZIP into a permanent folder, enable **Developer mode** at `chrome://extensions`, click **Load unpacked** and select the directory directly containing `manifest.json`.
+Download `forge-ecs-devtools-chrome.zip` from [GitHub Releases](https://github.com/VitProg/forge-ecs-devtools/releases). Extract the extension ZIP into a permanent folder, enable **Developer mode** at `chrome://extensions`, click **Load unpacked** and select the directory directly containing `manifest.json`.
 
-Install the downloaded adapter from your application's root; substitute its actual path:
+Install the adapter from npm in your application's root:
 
 ```sh
-npm install --save-dev ./forge-ecs-devtools-0.1.2.tgz
+npm install --save-dev @forge-ecs/devtools
 ```
 
-Follow the complete installation and usage guide in [English](docs/guide.md), [Русский](docs/guide.ru.md) or [Español](docs/guide.es.md), then register your worlds behind a development guard. Distribution through GitHub is free. The adapter is not yet published to npm; no Chrome Web Store installation is needed. Keep your project's core version: 0.5.0 supports the labelled fallback; native diagnostics require a core build exposing the optional public APIs. Core publication is independent.
+Follow the complete installation and usage guide in [English](docs/guide.md), [Русский](docs/guide.ru.md) or [Español](docs/guide.es.md), then register your worlds behind a development guard. Distribution through GitHub is free. The adapter is available on [npm](https://www.npmjs.com/package/@forge-ecs/devtools); no Chrome Web Store installation is needed. Use `@forge-ecs/core` 0.5.2 or newer for the full feature set.
 
 ![Entities and an expanded inspector in the dark theme](docs/images/entities-dark.png)
 
