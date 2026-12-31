@@ -9,7 +9,7 @@ import type {
 } from '@forge-ecs/devtools/protocol';
 import { ChromeTransport, TransportError, type Target } from './transport';
 import { Scheduler } from './scheduler';
-import { el, add, button, select, note, copy } from './dom';
+import { el, add, button, iconButton, select, note, copy } from './dom';
 import { loadSettings, saveSettings, defaults } from './settings';
 import { observeTheme, type ThemeObserver } from './theme';
 import { page } from './views/shared';
@@ -67,6 +67,8 @@ export async function mountPanel(options: PanelOptions = {}) {
         main = el('main', 'content'),
         footer = el('footer', 'statusbar');
     const logo = el('div', 'brand');
+    logo.title = 'ForgeECS DevTools';
+    logo.setAttribute('aria-label', 'ForgeECS DevTools');
     const darkLogo = el('img', 'brand-mark brand-logo-dark');
     darkLogo.src = './forge.svg';
     darkLogo.alt = '';
@@ -289,14 +291,14 @@ export async function mountPanel(options: PanelOptions = {}) {
             worldControl.setAttribute('aria-label', 'World');
             autoControl.dataset.control = 'auto';
             autoControl.setAttribute('aria-label', 'Auto refresh');
-            const refresh = button('Refresh', () => scheduler.refresh());
+            const refresh = iconButton('Refresh', () => scheduler.refresh(), 'refresh');
             refresh.dataset.control = 'refresh';
             add(
                 controls,
-                add(el('label', 'inline-field'), el('span', '', 'Frame'), frameControl),
-                add(el('label', 'inline-field'), el('span', '', 'World'), worldControl),
+                add(el('label', 'inline-field frame-field'), el('span', '', 'Frame'), frameControl),
+                add(el('label', 'inline-field world-field'), el('span', '', 'World'), worldControl),
                 refresh,
-                add(el('label', 'inline-field'), el('span', '', 'Auto'), autoControl),
+                add(el('label', 'inline-field auto-field'), el('span', '', 'Auto'), autoControl),
             );
         }
         if (autoControl.value !== String(settings.interval)) autoControl.value = String(settings.interval);
@@ -316,6 +318,10 @@ export async function mountPanel(options: PanelOptions = {}) {
             ],
             world?.id ?? '',
         );
+        for (const control of [frameControl, worldControl, autoControl]) {
+            control.title =
+                control.getAttribute('aria-label') + ': ' + (control.selectedOptions[0]?.textContent ?? '');
+        }
     }
     function renderStatus() {
         footer.replaceChildren();
@@ -460,7 +466,7 @@ export async function mountPanel(options: PanelOptions = {}) {
         element = el('div', 'view');
         private channels: Channels;
         private history: Stream;
-        private body = el('div');
+        private body = el('div', 'view-body');
         private mode = 'channels';
         constructor(c: Context) {
             this.channels = new Channels(c, (id) => {

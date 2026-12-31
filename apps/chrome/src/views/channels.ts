@@ -88,6 +88,7 @@ export class Channels implements View {
             if (!x) return;
             const cap = caps.find((c) => c.stream === 'events');
             const d = el('div', 'inspector');
+            d.dataset.foldScope = JSON.stringify([this.ctx.session, this.ctx.world?.id, this.ctx.world?.epoch, 'channel', x.id]);
             add(
                 d,
                 el('h2', '', x.label),

@@ -1,4 +1,5 @@
 import { PageHistory } from '../page-history';
+import { descriptorPicker, descriptorChip } from '../descriptor-picker';
 import type {
     EntityHandle,
     EntitySummary,
@@ -148,7 +149,7 @@ export function detailView(ctx: Context, raw: unknown): HTMLElement {
                             section(
                                 'Record ' + i,
                                 valueTree(v, (h) => ctx.selectEntity(h)),
-                                false,
+                                ctx.settings.expand,
                             ),
                         ),
                     );
@@ -262,13 +263,13 @@ export function detailView(ctx: Context, raw: unknown): HTMLElement {
         }
         if (!c.numeric && !c.value && !c.multi && !c.relations)
             content.append(note(descriptor?.kind === 'tag' ? 'Tag present' : 'Not captured'));
-        box.append(
-            section(
-                (descriptor?.label ?? c.descriptorId) + ' · ' + (descriptor?.kind ?? 'component'),
-                content,
-                ctx.settings.expand,
-            ),
+        const group = section(
+            (descriptor?.label ?? c.descriptorId) + ' · ' + (descriptor?.kind ?? 'component'),
+            content,
+            ctx.settings.expand,
         );
+        group.dataset.foldKey = 'component:' + c.descriptorId;
+        box.append(group);
     }
     if (!d.components?.length) box.append(note('No registered components captured'));
     return box;
@@ -284,6 +285,7 @@ export class Entities implements View {
     private history: EntityHandle[] = [];
     private histIndex = -1;
     private filters: { all: string[]; none: string[]; any: string[] } = { all: [], none: [], any: [] };
+    private filterMode: 'all' | 'none' | 'any' = 'all';
     private columns = new Set<string>();
     private showData = false;
     private previewRevision = 0;
@@ -346,46 +348,35 @@ export class Entities implements View {
         this.columnBox.hidden = true;
         const mode = select(
             ['all', 'none', 'any'].map((v) => ({ value: v, label: v.toUpperCase() })),
-            'all',
-            () => {},
+            this.filterMode,
+            (value) => {
+                this.filterMode = value as typeof this.filterMode;
+                this.buildControls();
+                this.filterBox.hidden = false;
+            },
         );
-        const picker = el('div', 'picker-options');
-        let q = '';
-        const render = () => {
-            picker.replaceChildren();
-            for (const d of this.ctx.descriptors.filter((x) =>
-                (x.label + ' ' + x.id).toLowerCase().includes(q.toLowerCase()),
-            )) {
-                const b = button(d.label + ' · ' + d.kind, () => {
-                    const m = mode.value as keyof typeof this.filters;
-                    if (!this.filters[m].includes(d.id)) this.filters[m].push(d.id);
-                    this.reset();
-                    this.filterBox.hidden = false;
-                });
-                picker.append(b);
-            }
-        };
-        mode.onchange = render;
-        add(
-            this.filterBox,
-            field('Match', mode),
-            search('Find type', (v) => {
-                q = v;
-                render();
-            }),
-            picker,
-        );
+        const picker = descriptorPicker({
+            descriptors: this.ctx.descriptors,
+            selected: () => this.filters[this.filterMode],
+            onAdd: (id) => {
+                if (!this.filters[this.filterMode].includes(id)) this.filters[this.filterMode].push(id);
+                this.reset();
+                this.filterBox.hidden = false;
+            },
+        });
+        add(this.filterBox, field('Match', mode), picker);
         for (const m of ['all', 'none', 'any'] as const)
             for (const id of this.filters[m])
                 this.filterBox.append(
-                    button(
-                        m + ' ' + (this.ctx.descriptors.find((d) => d.id === id)?.label ?? id) + ' ×',
+                    descriptorChip(
+                        this.ctx.descriptors,
+                        id,
                         () => {
                             this.filters[m] = this.filters[m].filter((x) => x !== id);
                             this.reset();
                             this.filterBox.hidden = false;
                         },
-                        'chip',
+                        m,
                     ),
                 );
         add(
@@ -395,7 +386,6 @@ export class Entities implements View {
                 this.reset();
             }),
         );
-        render();
         const cp = el('div', 'picker-options');
         let cq = '';
         const cols = () => {
@@ -549,6 +539,7 @@ export class Entities implements View {
             ),
         );
         if (this.current) {
+            wrap.dataset.foldScope = JSON.stringify([this.ctx.session, handleKey(this.current)]);
             wrap.append(detailView(this.ctx, raw));
             this.panes.showDetail(wrap);
         } else {

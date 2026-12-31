@@ -1,6 +1,7 @@
 import { makePreset, remapPreset, type Preset } from '../presets';
 import type { QueryNode, Json, EntityHandle } from '@forge-ecs/devtools/protocol';
-import { el, add, button, field, select, search, note, copy, jsonText } from '../dom';
+import { el, add, button, field, select, note, copy, jsonText } from '../dom';
+import { descriptorChip, descriptorPicker } from '../descriptor-picker';
 import { Entities } from './entity';
 import { heading } from './shared';
 import { record, errorText, type Context, type View } from '../types';
@@ -49,7 +50,7 @@ export class Queries implements View {
     element = el('div', 'view');
     private draft: QueryNode = { op: 'all', ids: [] };
     private editor = el('div', 'query-editor');
-    private result = el('div');
+    private result = el('div', 'view-body');
     private status = el('div');
     private count = el('div');
     private executed = '';
@@ -206,60 +207,38 @@ export class Queries implements View {
         box.append(field('Operator', op));
         if ('ids' in n) {
             const list = el('div', 'chips');
-            const picker = el('div', 'picker-options');
-            let q = '';
-            const render = () => {
-                picker.replaceChildren();
-                for (const d of this.ctx.descriptors.filter((d) =>
-                    (d.label + ' ' + d.id).toLowerCase().includes(q.toLowerCase()),
-                ))
-                    picker.append(
-                        button(d.label + ' · ' + d.kind, () => {
-                            if (!n.ids.includes(d.id)) n.ids.push(d.id);
-                            this.changed();
-                        }),
-                    );
-            };
-            for (const id of n.ids)
-                list.append(
-                    button(
-                        (this.ctx.descriptors.find((d) => d.id === id)?.label ?? id) + ' ×',
-                        () => {
-                            n.ids = n.ids.filter((x) => x !== id);
-                            this.changed();
-                        },
-                        'chip',
-                    ),
-                );
-            add(
-                box,
-                list,
-                search('Find descriptor', (v) => {
-                    q = v;
-                    render();
-                }),
-                picker,
-            );
-            render();
+            for (const id of n.ids) {
+                list.append(descriptorChip(this.ctx.descriptors, id, () => {
+                    n.ids = n.ids.filter((x) => x !== id);
+                    this.changed();
+                }));
+            }
+            add(box, list, descriptorPicker({
+                descriptors: this.ctx.descriptors,
+                selected: () => n.ids,
+                onAdd: (id) => {
+                    if (!n.ids.includes(id)) n.ids.push(id);
+                    this.changed();
+                },
+            }));
         }
         if ('relationId' in n) {
-            const rels = this.ctx.descriptors.filter((d) => d.kind === 'relation');
-            box.append(
-                field(
-                    'Relation',
-                    select(
-                        [
-                            { value: '', label: 'Select relation' },
-                            ...rels.map((d) => ({ value: d.id, label: d.label })),
-                        ],
-                        n.relationId,
-                        (v) => {
-                            n.relationId = v;
-                            this.changed();
-                        },
-                    ),
-                ),
-            );
+            const relation = el('div', 'chips');
+            if (n.relationId) {
+                relation.append(descriptorChip(this.ctx.descriptors, n.relationId, () => {
+                    n.relationId = '';
+                    this.changed();
+                }, 'Relation'));
+            }
+            add(box, relation, descriptorPicker({
+                descriptors: this.ctx.descriptors,
+                kinds: ['relation'],
+                selected: () => n.relationId ? [n.relationId] : [],
+                onAdd: (id) => {
+                    n.relationId = id;
+                    this.changed();
+                },
+            }));
         }
         if ('target' in n) {
             const target = el('input');

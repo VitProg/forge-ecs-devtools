@@ -672,3 +672,232 @@ th {
 :root[data-theme='dark'] .brand-logo-light {
     display: none;
 }
+/* Keep the global toolbar in one row; collapse captions before shrinking controls. */
+#app {
+    container-type: inline-size;
+}
+.topbar {
+    flex-wrap: nowrap;
+    gap: 8px;
+    min-width: 0;
+}
+.topbar .brand {
+    flex: 0 0 auto;
+}
+.topbar .brand-mark {
+    flex-shrink: 0;
+}
+.topbar .global-controls {
+    display: grid;
+    grid-template-columns: minmax(110px, 170px) minmax(120px, 1fr) 26px max-content;
+    align-items: center;
+    min-width: 0;
+    gap: 6px;
+}
+.topbar .inline-field {
+    flex-wrap: nowrap;
+    min-width: 0;
+}
+.topbar .inline-field > span {
+    flex-shrink: 0;
+}
+.topbar .inline-field select {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    text-overflow: ellipsis;
+}
+.topbar .auto-field select {
+    width: 80px;
+}
+.icon-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    min-width: 26px;
+    padding: 3px;
+    vertical-align: middle;
+}
+.icon-button svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+}
+.count-control {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+td > .icon-button + .icon-button {
+    margin-left: 3px;
+}
+@container (max-width: 900px) {
+    .topbar .brand-label {
+        display: none;
+    }
+}
+@container (max-width: 760px) {
+    .topbar .brand strong {
+        display: none;
+    }
+}
+@container (max-width: 620px) {
+    .topbar .inline-field > span {
+        display: none;
+    }
+    .topbar .global-controls {
+        grid-template-columns: minmax(76px, 115px) minmax(78px, 1fr) 26px 80px;
+        gap: 4px;
+    }
+}
+@container (max-width: 360px) {
+    .topbar {
+        gap: 4px;
+        padding-inline: 4px;
+    }
+    .topbar .global-controls {
+        grid-template-columns: minmax(58px, 80px) minmax(64px, 1fr) 26px 68px;
+        gap: 3px;
+    }
+    .topbar .auto-field select {
+        width: 68px;
+    }
+    .topbar select {
+        padding-inline: 3px;
+    }
+}
+@container (max-width: 270px) {
+    .topbar .global-controls {
+        overflow-x: auto;
+    }
+}
+.inspector-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 4px;
+    min-width: 0;
+    overflow-x: auto;
+}
+.icon-text-button {
+    width: auto;
+    flex: 0 0 auto;
+    gap: 4px;
+    padding-inline: 5px;
+}
+/* Split inspectors fill the remaining panel height, with independent scroll roots. */
+.view:has(.split),
+.view-body:has(.split) {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+}
+.view-body {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+.view:has(.split) > .view {
+    padding: 0;
+}
+.view:has(.split) > .toolbar,
+.view:has(.split) > .view-heading,
+.view:has(.split) > .subnav {
+    flex-shrink: 0;
+}
+.query-editor {
+    max-height: 32vh;
+    overflow: auto;
+    flex-shrink: 0;
+}
+.split {
+    --split: clamp(200px, 32%, 420px);
+    display: grid;
+    grid-template-columns: minmax(0, var(--split)) 5px minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+}
+.split > .pane {
+    min-height: 0;
+    height: 100%;
+    max-height: none;
+    overflow: auto;
+    overscroll-behavior: contain;
+}
+.split > .list-pane,
+.split.has-detail > .list-pane {
+    display: block;
+}
+.split > .detail-pane {
+    display: block;
+    border-top: 0;
+}
+.split > .divider {
+    display: block;
+}
+.split .entity-table {
+    max-height: none;
+    overflow: visible;
+}
+.split .mobile-back {
+    display: none;
+}
+@container (max-width: 619px) {
+    .split {
+        display: block;
+    }
+    .split > .divider {
+        display: none;
+    }
+    .split > .detail-pane {
+        display: none;
+    }
+    .split.has-detail > .list-pane {
+        display: none;
+    }
+    .split.has-detail > .detail-pane {
+        display: block;
+    }
+    .split .mobile-back {
+        display: inline-flex;
+        position: sticky;
+        top: -4px;
+        z-index: 2;
+        margin-bottom: 5px;
+    }
+}
+.descriptor-picker {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+}
+.descriptor-picker-panel {
+    flex: 1 1 100%;
+    min-width: 0;
+    border: 1px solid var(--line);
+    padding: 5px;
+    background: var(--raised);
+    max-height: min(320px, 38vh);
+    overflow: auto;
+}
+.descriptor-picker-panel > input {
+    width: min(100%, 300px);
+    margin-right: 4px;
+}
+.descriptor-picker-results {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    margin-top: 4px;
+}
+.descriptor-picker-results button {
+    text-align: left;
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}

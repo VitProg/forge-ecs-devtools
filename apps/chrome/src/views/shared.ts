@@ -50,11 +50,16 @@ export function split(): {
     divider.title = 'Resize panes';
     divider.setAttribute('role', 'separator');
     divider.setAttribute('aria-orientation', 'vertical');
+    divider.setAttribute('aria-label', 'Resize list and details');
+    divider.setAttribute('aria-valuemin', '20');
+    divider.setAttribute('aria-valuemax', '70');
+    divider.setAttribute('aria-valuenow', '32');
     root.insertBefore(divider, detail);
     const resize = (x: number) => {
         const rect = root.getBoundingClientRect();
-        const ratio = Math.max(30, Math.min(75, ((x - rect.left) / rect.width) * 100));
+        const ratio = Math.max(20, Math.min(70, ((x - rect.left) / rect.width) * 100));
         root.style.setProperty('--split', ratio + '%');
+        divider.setAttribute('aria-valuenow', String(Math.round(ratio)));
     };
     divider.onpointerdown = (e) => {
         divider.setPointerCapture(e.pointerId);
@@ -71,9 +76,17 @@ export function split(): {
     };
     const back = button('Back to list', () => root.classList.remove('has-detail'), 'mobile-back');
     const showDetail = (child: Node) => {
+        const element = child.nodeType === 1 ? child as Element : undefined;
+        const scope = element?.getAttribute('data-fold-scope') ?? element?.querySelector('[data-fold-scope]')?.getAttribute('data-fold-scope') ?? '';
+        const changed = root.dataset.detailReady !== 'true' || root.dataset.detailScope !== scope;
         replaceStable(detail, child);
         detail.prepend(back);
-        root.classList.add('has-detail');
+        if (changed) {
+            root.classList.add('has-detail');
+            detail.scrollTop = 0;
+        }
+        root.dataset.detailReady = 'true';
+        root.dataset.detailScope = scope;
     };
     list.addEventListener('click', (e) => {
         if (

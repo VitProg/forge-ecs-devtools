@@ -91,7 +91,9 @@ test('panel navigation, entity filters, query execution and capture use a real b
             },
         });
         const findButton = (text: string) =>
-            Array.from(host.querySelectorAll('button')).find((b) => b.textContent?.trim() === text);
+            Array.from(host.querySelectorAll('button')).find(
+                (b) => b.textContent?.trim() === text || b.getAttribute('aria-label') === text,
+            );
         const click = async (text: string) => {
             await until(() => !!findButton(text), text);
             findButton(text)!.click();
@@ -112,7 +114,8 @@ test('panel navigation, entity filters, query execution and capture use a real b
         await click('Entities');
         await until(() => !!host.querySelector('button.entity-row'), 'entity rows');
         await click('Filters');
-        await click('Active · tag');
+        await click('Add tag');
+        await click('Active · tag · active');
         await until(() => requests.filter((op) => op === 'listEntities').length >= 2, 'filtered query');
         (host.querySelector('button.entity-row') as HTMLButtonElement).click();
         await until(() => !!host.textContent?.includes('Copy handle'), 'entity inspector');

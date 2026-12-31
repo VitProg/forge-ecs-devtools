@@ -49,6 +49,15 @@ The panel renders at most a bounded loaded page, rather than an unbounded DOM li
 | A24     | Descriptor identity, stable-key presets and unresolved remap checks                           | Reload/remap a saved query across sessions                              |
 | A25     | Runtime-backed equivalent fixture covers entity → relation → Multi → state/event data         | Complete the fixture walkthrough in Chrome                              |
 
+## Panel usability follow-up
+
+- The toolbar keeps a single row where possible: labels and brand text disappear progressively, while the official logo and tooltips remain.
+- Count, find-entities and copy-name table actions use labelled icon buttons. Inspector actions use a compact icon-and-text row.
+- At panel widths of 620px and above, lists and inspectors share a full-height split view with independent scrolling and a resizable divider. Narrow panels switch between list and details; polling preserves Back to list.
+- Entity/component and value foldouts start expanded. Manual expansion state survives polling for the same selection and resets for another entity or world lifetime.
+- Query and entity filters show selected conditions plus searchable Add component, Add tag and Add relation pickers. Results exclude selected types and are capped at 50 visible options, with a prompt to refine large matches.
+- Automated evidence: descriptor-picker tests exercise 600 types, category scopes, search, Escape, focus and unresolved selections; integration tests cover changing snapshots and foldouts. `npm run check` passes 47 tests, production isolation and fresh packed-consumer checks. The extension ZIP builds successfully. Final visual review after the machine restart remains pending because Chrome remote debugging is unavailable.
+
 ## Reproduce
 
 Build the pinned native core, run `npm ci --ignore-scripts`, `npm run use:core -- <core-checkout>`, then `npm run check`, `npm run report`, and `npm run package:extension`. See [verification](verification.md) for the manual checklist and [core integration](core-integration.md) for opt-in setup and legacy limits.

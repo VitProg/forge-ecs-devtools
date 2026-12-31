@@ -5,7 +5,7 @@ export const defaults: Settings = {
     interval: 1000,
     limit: 100,
     precision: 4,
-    expand: false,
+    expand: true,
     diff: true,
     lease: 30,
     frames: [],
@@ -20,7 +20,7 @@ export function sanitize(raw: unknown): Settings {
         interval: num(x.interval, [0, 500, 1000, 2000, 5000], 1000),
         limit: num(x.limit, [25, 50, 100], 100),
         precision: num(x.precision, [2, 4, 6, 8], 4),
-        expand: x.expand === true,
+        expand: x.expand !== false,
         diff: x.diff !== false,
         lease: num(x.lease, [30], 30),
         frames: Array.isArray(x.frames)
@@ -36,7 +36,11 @@ export function sanitize(raw: unknown): Settings {
 export async function loadSettings(): Promise<Settings> {
     try {
         return await new Promise((resolve) =>
-            chrome.storage.local.get('ui.v1', (r) => resolve(sanitize(r['ui.v1']))),
+            chrome.storage.local.get(['ui.v2', 'ui.v1'], (r) => {
+                const old = r['ui.v1'];
+                const legacy = old && typeof old === 'object' ? old : {};
+                resolve(sanitize(r['ui.v2'] ?? { ...legacy, expand: true }));
+            }),
         );
     } catch {
         return { ...defaults };
@@ -44,7 +48,7 @@ export async function loadSettings(): Promise<Settings> {
 }
 export function saveSettings(s: Settings) {
     try {
-        chrome.storage.local.set({ 'ui.v1': sanitize(s) });
+        chrome.storage.local.set({ 'ui.v2': sanitize(s) });
     } catch {
         /* storage unavailable */
     }

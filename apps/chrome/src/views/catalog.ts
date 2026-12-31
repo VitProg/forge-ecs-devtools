@@ -10,7 +10,22 @@ import type {
     StreamPage,
     StreamRecord,
 } from '@forge-ecs/devtools/protocol';
-import { el, add, button, search, select, field, note, section, valueTree, copy, jsonText } from '../dom';
+import {
+    el,
+    add,
+    button,
+    iconButton,
+    actionButton,
+    search,
+    select,
+    field,
+    note,
+    section,
+    valueTree,
+    copy,
+    jsonText,
+    replaceStable,
+} from '../dom';
 import { page, paging, provenance, split, rows, heading, fail } from './shared';
 import { record, asArray, type Context, type View } from '../types';
 
@@ -120,7 +135,7 @@ export class Worlds implements View {
                         : 'Not calculated',
                 ),
             );
-            box.append(button('Calculate count', () => this.calculate(id)));
+            box.append(iconButton('Calculate count', () => this.calculate(id), 'refresh'));
         }
         return box;
     }
@@ -207,10 +222,14 @@ export class Worlds implements View {
                         add(el('td'), this.countControl(d.id)),
                         add(
                             el('td'),
-                            button('Find entities', () => {
-                                this.ctx.setFilter(d.id);
-                            }),
-                            button('Copy name', () => copy(d.label)),
+                            iconButton(
+                                'Find entities',
+                                () => {
+                                    this.ctx.setFilter(d.id);
+                                },
+                                'search',
+                            ),
+                            iconButton('Copy name', () => copy(d.label), 'copy'),
                         ),
                     ),
                 );
@@ -435,22 +454,31 @@ export class Catalog implements View {
             const r = record(raw);
             const info = record(r.info ?? raw);
             const box = el('div', 'inspector');
-            add(
-                box,
-                el('h2', '', String(info.label ?? this.selected)),
-                button('Copy metadata', () => copy(jsonText(info))),
-            );
+            box.dataset.foldScope = JSON.stringify([
+                this.kind,
+                this.ctx.session,
+                this.ctx.world?.id,
+                this.ctx.world?.epoch,
+                this.selected,
+            ]);
+            const actions = el('div', 'inspector-actions');
+            add(box, el('h2', '', String(info.label ?? this.selected)), actions);
+            actions.append(actionButton('Copy metadata', () => copy(jsonText(info)), 'copy'));
             if (this.kind === 'state') {
                 add(
-                    box,
-                    button(this.pinned.has(this.selected) ? 'Unpin' : 'Pin', () => {
-                        if (this.pinned.has(this.selected)) this.pinned.delete(this.selected);
-                        else this.pinned.add(this.selected);
-                        this.detailSig = '';
-                        this.last = '';
-                        void this.refresh();
-                    }),
-                    button('Change log', () => this.log?.(this.selected)),
+                    actions,
+                    actionButton(
+                        this.pinned.has(this.selected) ? 'Unpin' : 'Pin',
+                        () => {
+                            if (this.pinned.has(this.selected)) this.pinned.delete(this.selected);
+                            else this.pinned.add(this.selected);
+                            this.detailSig = '';
+                            this.last = '';
+                            void this.refresh();
+                        },
+                        'pin',
+                    ),
+                    actionButton('Change log', () => this.log?.(this.selected), 'log'),
                 );
                 if (typeof info.dirty === 'number')
                     box.append(
@@ -639,6 +667,7 @@ export class Stream implements View {
             return;
         }
         const d = el('div', 'inspector');
+            d.dataset.foldScope = JSON.stringify([this.ctx.session, this.ctx.world?.id, this.ctx.world?.epoch, this.stream, r.sequence]);
         add(
             d,
             el('h2', '', r.kind + ' · ' + r.id),
@@ -647,7 +676,7 @@ export class Stream implements View {
             section('Metadata', el('pre', '', jsonText(r.metadata))),
             valueTree(r.value, (h) => this.ctx.selectEntity(h)),
         );
-        this.detail.replaceChildren(d);
+        replaceStable(this.detail, d);
         this.panes.showDetail(this.detail);
     }
     async refresh() {
@@ -706,7 +735,7 @@ export class Observed implements View {
     element = el('div', 'view');
     private explorer: Catalog;
     private log: Stream;
-    private body = el('div');
+    private body = el('div', 'view-body');
     private mode = 'explorer';
     constructor(ctx: Context, initial = '') {
         this.explorer = new Catalog(
