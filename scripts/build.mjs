@@ -19,6 +19,10 @@ run(process.execPath, [
     '-p',
     'packages/devtools/tsconfig.build.json',
 ]);
+run(process.execPath, [
+    path.join(root, 'node_modules/typescript/bin/tsc'),
+    '-p', 'packages/devtools-pixi/tsconfig.build.json',
+]);
 await viteBuild({ configFile: path.join(root, 'apps/chrome/vite.config.mjs') });
 await copyFile(path.join(root, 'apps/chrome/manifest.json'), path.join(root, 'dist/chrome/manifest.json'));
 await viteBuild({ configFile: path.join(root, 'fixtures/vite-app/vite.config.mjs') });

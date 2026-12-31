@@ -13,7 +13,7 @@ El panel de Chrome inspecciona mundos ForgeECS registrados explícitamente. Es d
 5. Instala el adaptador desde npm: `npm install --save-dev @forge-ecs/devtools`.
 6. Registra el mundo como se explica en [integración](core-integration.md). Arranca la aplicación en desarrollo, abre DevTools de la página y elige **ForgeECS**. Si no aparece, revisa el menú » y vuelve a abrir DevTools. Selecciona Main frame y después World. Auto controla el intervalo de actualización y Off permite actualizar manualmente.
 
-La extensión se instala gratis desde GitHub y el adaptador está en [npm](https://www.npmjs.com/package/@forge-ecs/devtools). Para todas las funciones, utiliza `@forge-ecs/core` 0.5.2 o posterior.
+La extensión se instala gratis desde GitHub y el adaptador está en [npm](https://www.npmjs.com/package/@forge-ecs/devtools). Para todas las funciones, utiliza `@forge-ecs/core` 0.5.3 o posterior.
 
 ## Integración y ciclo de vida
 

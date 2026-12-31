@@ -1,11 +1,12 @@
 {
     "name": "forge-ecs-devtools-workspace",
-    "version": "0.1.2",
+    "version": "0.1.3",
     "private": true,
     "type": "module",
     "license": "MIT",
     "workspaces": [
         "packages/devtools",
+        "packages/devtools-pixi",
         "apps/chrome",
         "fixtures/vite-app"
     ],
@@ -13,20 +14,24 @@
         "build": "node scripts/build.mjs",
         "typecheck": "tsc --noEmit -p tsconfig.json",
         "test": "node scripts/test.mjs",
-        "check:production": "node scripts/check-production.mjs",
-        "check:pack": "node scripts/check-pack.mjs",
-        "check": "npm run typecheck && npm run build && npm test && npm run check:production && npm run check:pack",
+        "check:production": "node scripts/check-production.mjs && node scripts/check-pixi-production.mjs",
+        "check:pack": "node scripts/check-pack.mjs && node scripts/check-pixi-pack.mjs",
+        "check": "npm run typecheck && npm run build && npm test && npm run check:production && npm run check:pack && npm run check:extension",
         "dev": "vite --config fixtures/vite-app/vite.config.mjs",
         "preview:panel": "vite --config apps/chrome/vite.config.mjs --open /panel.html?preview=1",
         "use:core": "node scripts/use-local-core.mjs",
         "report": "node scripts/report.mjs",
-        "package:extension": "node scripts/package-extension.mjs"
+        "package:extension": "node scripts/package-extension.mjs",
+        "use:pixi": "node scripts/use-local-pixi.mjs",
+        "dev:pixi": "vite --config fixtures/pixi/vite.config.mjs",
+        "check:extension": "node scripts/package-extension.mjs && node scripts/check-extension.mjs",
+        "report:pixi": "node --expose-gc scripts/report-pixi.mjs"
     },
     "engines": {
         "node": ">=22.12.0"
     },
     "devDependencies": {
-        "@forge-ecs/core": "^0.5.0",
+        "@forge-ecs/core": "^0.5.3",
         "@types/chrome": "0.3.10",
         "@types/node": "26.6.12",
         "esbuild": "0.28.2",

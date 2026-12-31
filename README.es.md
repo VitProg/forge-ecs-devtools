@@ -4,6 +4,8 @@
 
 Panel de Chrome de solo lectura para inspeccionar mundos [ForgeECS](https://github.com/VitProg/forge-ecs) registrados explícitamente. El adaptador opcional conecta la aplicación de desarrollo con el panel.
 
+[Inspección de renderizado PixiJS](packages/devtools-pixi/README.es.md)
+
 ## Empezar
 
 1. Descarga `forge-ecs-devtools-chrome.zip` desde **Assets** de [GitHub Releases](https://github.com/VitProg/forge-ecs-devtools/releases). Evita **Source code**.
@@ -11,7 +13,7 @@ Panel de Chrome de solo lectura para inspeccionar mundos [ForgeECS](https://gith
 3. Instala el adaptador desde npm con `npm install --save-dev @forge-ecs/devtools`.
 4. Sigue [integración](docs/core-integration.md), inicia la aplicación en desarrollo y abre **ForgeECS** en DevTools.
 
-La distribución por GitHub es gratuita. El adaptador está disponible en [npm](https://www.npmjs.com/package/@forge-ecs/devtools). La extensión no requiere Chrome Web Store. Para todas las funciones, utiliza `@forge-ecs/core` 0.5.2 o posterior.
+La distribución por GitHub es gratuita. El adaptador está disponible en [npm](https://www.npmjs.com/package/@forge-ecs/devtools). La extensión no requiere Chrome Web Store. Para todas las funciones, utiliza `@forge-ecs/core` 0.5.3 o posterior.
 
 ## Funciones
 

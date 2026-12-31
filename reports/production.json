@@ -12,9 +12,9 @@
     {
       "tool": "esbuild",
       "mode": "development-negative-control",
-      "emittedFiles": 14,
+      "emittedFiles": 20,
       "bridgeText": true,
-      "adapterModules": 9
+      "adapterModules": 10
     },
     {
       "tool": "Vite",

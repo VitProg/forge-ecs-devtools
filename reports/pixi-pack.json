@@ -1,0 +1,15 @@
+{
+  "consumers": [
+    "none",
+    "2d",
+    "3d",
+    "both"
+  ],
+  "sha256": {
+    "forge-ecs-devtools-0.1.3.tgz": "803d85b670fbd82c8059f300cf9161fbe54078c638cfc5ebfd801bceda868214",
+    "forge-ecs-devtools-pixi-0.1.0.tgz": "c3c86d35c32e59f6f83d9e9c4fb66183b28c54022ca0368639db6429be83ef63",
+    "forge-ecs-core-0.5.3.tgz": "3e2565c532eb26347dc9d67f16060fb4f87994bdf81a3d919d372f1cce3aa28b",
+    "forge-ecs-pixi-0.2.1.tgz": "1fe8e08750ac58e42378dcb0990aeccf506f2af17e1cdd73772576526804fbeb",
+    "forge-ecs-pixi-3d-0.2.1.tgz": "79402ed68a954d388bd4558acd8e382c749f48e629201632e8e2b9be8de0cf08"
+  }
+}

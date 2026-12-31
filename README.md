@@ -4,7 +4,9 @@
 
 Chrome DevTools extension and an optional development integration package for [ForgeECS](https://github.com/VitProg/forge-ecs).
 
-**Version: 0.1.2.** Inspect worlds, entities, queries, resources, state, events and systems from Chrome DevTools.
+**Version: 0.1.3.** Inspect worlds, entities, queries, resources, state, events and systems from Chrome DevTools.
+
+[PixiJS renderer inspection](packages/devtools-pixi/README.md)
 
 ## Release installation
 
@@ -16,7 +18,7 @@ Install the adapter from npm in your application's root:
 npm install --save-dev @forge-ecs/devtools
 ```
 
-Follow the complete installation and usage guide in [English](docs/guide.md), [Русский](docs/guide.ru.md) or [Español](docs/guide.es.md), then register your worlds behind a development guard. Distribution through GitHub is free. The adapter is available on [npm](https://www.npmjs.com/package/@forge-ecs/devtools); no Chrome Web Store installation is needed. Use `@forge-ecs/core` 0.5.2 or newer for the full feature set.
+Follow the complete installation and usage guide in [English](docs/guide.md), [Русский](docs/guide.ru.md) or [Español](docs/guide.es.md), then register your worlds behind a development guard. Distribution through GitHub is free. The adapter is available on [npm](https://www.npmjs.com/package/@forge-ecs/devtools); no Chrome Web Store installation is needed. Use `@forge-ecs/core` 0.5.3 or newer for the full feature set.
 
 ![Entities and an expanded inspector in the dark theme](docs/images/entities-dark.png)
 
@@ -60,6 +62,8 @@ Setup and reference:
 - [Task status and acceptance matrix](docs/implementation-status.md).
 
 The original detailed planning documents are in Russian:
+
+- [PixiJS / Pixi 3D integration: analysis and 22 implementation tasks](docs/pixi-devtools-plan.ru.md).
 
 - [Implementation plan: 38 tasks](docs/chrome-devtools-implementation-plan.ru.md).
 - [Technical checklists](docs/chrome-devtools-work-checklists.ru.md) — steps within the main tasks, not separate assignments.

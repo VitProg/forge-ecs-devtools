@@ -27,6 +27,7 @@ import {
     replaceStable,
 } from '../dom';
 import { page, paging, provenance, split, rows, heading, fail } from './shared';
+import { inspectorMetadata } from '../inspector-fields';
 import { record, asArray, type Context, type View } from '../types';
 
 type CountResult = { count: number; exact: boolean; source: string };
@@ -172,6 +173,7 @@ export class Worlds implements View {
             if (sig === this.last) return;
             this.last = sig;
             const body = el('div');
+            body.dataset.foldScope = JSON.stringify([this.ctx.session, this.ctx.world.id, this.ctx.world.epoch, 'world']);
             const cards = el('div', 'cards');
             const world = this.ctx.world;
             for (const [label, value] of [
@@ -235,8 +237,8 @@ export class Worlds implements View {
                 );
             add(body, table, !ds.length ? note('No matching registered descriptors') : null);
             if (Object.keys(w).length)
-                body.append(section('World metadata', el('pre', '', jsonText(w)), false));
-            this.content.replaceChildren(body);
+                body.append(section('World metadata', inspectorMetadata(w as Json, 'world'), false));
+            replaceStable(this.content, body);
         } catch (e) {
             fail(this.content, e);
         }
@@ -547,7 +549,6 @@ export class Catalog implements View {
                         note('Observed by polling. Intermediate writes and uncaptured paths are unknown.'),
                     );
                 }
-                box.append(section('Metadata', el('pre', '', jsonText(info))));
                 if (r.value)
                     box.append(
                         section(
@@ -557,6 +558,7 @@ export class Catalog implements View {
                     );
                 else box.append(note('Value not captured or unavailable'));
             }
+            box.append(section('Metadata', inspectorMetadata(info as Json, this.kind + '/metadata')));
             this.panes.showDetail(box);
         } catch (e) {
             if (token === this.seq) fail(this.list, e);
@@ -675,7 +677,7 @@ export class Stream implements View {
             el('h2', '', r.kind + ' · ' + r.id),
             el('p', 'mono muted', 'Sequence ' + r.sequence + ' · ' + new Date(r.capturedAt).toLocaleString()),
             button('Copy record', () => copy(jsonText(r))),
-            section('Metadata', el('pre', '', jsonText(r.metadata))),
+            section('Metadata', inspectorMetadata(r.metadata ?? null, 'record/metadata')),
             valueTree(r.value, (h) => this.ctx.selectEntity(h)),
         );
         replaceStable(this.detail, d);
@@ -696,7 +698,11 @@ export class Stream implements View {
                 return;
             }
             const c = p.capture;
-            this.info.replaceChildren(
+            const captureInfo = el('div');
+            captureInfo.dataset.foldScope = JSON.stringify([
+                this.ctx.session, this.ctx.world.id, this.ctx.world.epoch, this.stream, 'capture',
+            ]);
+            captureInfo.append(
                 note(
                     (c.enabled
                         ? 'Recording until ' +
@@ -711,7 +717,9 @@ export class Stream implements View {
                         ' dropped' +
                         (p.gap ? ' · History gap' : ''),
                 ),
+                section('Capture metadata', inspectorMetadata(c as unknown as Json, 'capture'), false),
             );
+            replaceStable(this.info, captureInfo);
             this.gap = this.gap || p.gap;
             this.after = p.nextSequence;
             const incoming = asArray<StreamRecord>(p.records);

@@ -4,6 +4,8 @@
 
 Расширение Chrome и дополнительный development-адаптер для [ForgeECS](https://github.com/VitProg/forge-ecs). Панель показывает явно зарегистрированные миры, сущности, запросы и диагностические журналы.
 
+[Инспекция рендеринга PixiJS](packages/devtools-pixi/README.ru.md)
+
 ## Установка
 
 1. Скачайте ZIP расширения из [GitHub Release](https://github.com/VitProg/forge-ecs-devtools/releases). Скачайте `forge-ecs-devtools-chrome.zip`, а не автоматически созданный Source code ZIP. Распакуйте его в постоянную папку.
@@ -16,7 +18,7 @@ npm install --save-dev @forge-ecs/devtools
 
 4. Подключите мир внутри development guard по [инструкции интеграции](docs/core-integration.md). Откройте DevTools страницы и вкладку **ForgeECS**.
 
-Адаптер опубликован в [npm](https://www.npmjs.com/package/@forge-ecs/devtools). Распространение расширения ведётся через GitHub Releases без Chrome Web Store. Для полного набора возможностей используйте `@forge-ecs/core` 0.5.2 или новее.
+Адаптер опубликован в [npm](https://www.npmjs.com/package/@forge-ecs/devtools). Распространение расширения ведётся через GitHub Releases без Chrome Web Store. Для полного набора возможностей используйте `@forge-ecs/core` 0.5.3 или новее.
 
 ## Руководства
 
