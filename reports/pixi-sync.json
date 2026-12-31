@@ -1,0 +1,61 @@
+{
+  "node": "v24.24.0",
+  "gc": true,
+  "scope": "CPU ECS render synchronization and optional one entity inspection per frame; no GPU or browser frame timing",
+  "results": [
+    {
+      "kind": "2d",
+      "mode": "baseline",
+      "count": 500,
+      "frames": 100,
+      "p50Ms": 0.06119999999987158,
+      "p95Ms": 0.2603999999998905,
+      "heapDeltaBytes": 23984
+    },
+    {
+      "kind": "2d",
+      "mode": "attached-idle",
+      "count": 500,
+      "frames": 100,
+      "p50Ms": 0.06580000000008113,
+      "p95Ms": 0.17640000000005784,
+      "heapDeltaBytes": -8672
+    },
+    {
+      "kind": "2d",
+      "mode": "inspect",
+      "count": 500,
+      "frames": 100,
+      "p50Ms": 0.17239999999992506,
+      "p95Ms": 0.3057000000001153,
+      "heapDeltaBytes": 195336
+    },
+    {
+      "kind": "3d",
+      "mode": "baseline",
+      "count": 500,
+      "frames": 100,
+      "p50Ms": 0.11079999999992651,
+      "p95Ms": 0.20390000000020336,
+      "heapDeltaBytes": -3128
+    },
+    {
+      "kind": "3d",
+      "mode": "attached-idle",
+      "count": 500,
+      "frames": 100,
+      "p50Ms": 0.08290000000033615,
+      "p95Ms": 0.1893000000000029,
+      "heapDeltaBytes": 26136
+    },
+    {
+      "kind": "3d",
+      "mode": "inspect",
+      "count": 500,
+      "frames": 100,
+      "p50Ms": 0.2161999999998443,
+      "p95Ms": 0.5601000000001477,
+      "heapDeltaBytes": 170304
+    }
+  ]
+}

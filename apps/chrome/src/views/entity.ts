@@ -39,6 +39,13 @@ export function detailView(ctx: Context, raw: unknown): HTMLElement {
         button('Copy handle', () => copy(jsonText(d.handle))),
     );
     if (!d.alive) return add(box, note('Entity no longer exists in this scope', 'warning'));
+    box.append(section(
+        'Renderer views',
+        add(el('div', 'section-body'),
+            note('Inspect renderer objects associated with this entity in Scene.'),
+            button('Inspect entity views in scene', () => ctx.openScene(d.handle))),
+        true,
+    ));
     const descriptors = new Map(ctx.descriptors.map((x) => [x.id, x]));
     for (const c of asArray<EntityDetail['components'][number]>(d.components)) {
         const descriptor = descriptors.get(c.descriptorId);
@@ -586,50 +593,43 @@ export class Entities implements View {
                 const previewRevision = ++this.previewRevision;
                 const wrap = el('div');
                 wrap.append(provenance(p));
-                const table = el('div', 'entity-table');
-                const hdr = el('div', 'entity-row table-header');
-                add(hdr, el('span', '', 'Entity'), el('span', '', 'Composition'));
-                for (const id of this.columns)
-                    hdr.append(el('span', '', this.ctx.descriptors.find((d) => d.id === id)?.label ?? id));
-                table.append(hdr);
+                const table = el('div', 'master-list');
                 for (const item of p.items) {
                     const h = item.handle;
-                    const row = button('', () => this.choose(h), 'entity-row');
+                    const row = button('', () => this.choose(h), 'entity-row master-row');
                     row.dataset.focus = handleKey(h);
                     row.setAttribute(
                         'aria-pressed',
                         String(!!this.current && handleKey(h) === handleKey(this.current)),
                     );
-                    add(
-                        row,
-                        el('span', 'mono', item.label ?? handleText(h)),
-                        el(
-                            'span',
-                            'muted',
-                            item.descriptorIds
-                                .map((id) => this.ctx.descriptors.find((d) => d.id === id)?.label ?? id)
-                                .join(', ') || 'None',
-                        ),
-                    );
-                    for (const id of this.columns)
-                        row.append(
-                            el(
-                                'span',
-                                'mono',
-                                item.descriptorIds.includes(id)
-                                    ? this.showData
-                                        ? 'Not captured'
-                                        : 'Present'
-                                    : 'Absent',
-                            ),
-                        );
+                    const title = el('span', 'master-row-title', item.label ? item.label + ' · #' + h.id : handleText(h));
+                    title.title = handleText(h);
+                    const names = item.descriptorIds
+                        .map((id) => this.ctx.descriptors.find((d) => d.id === id)?.label ?? id)
+                        .join(', ');
+                    const meta = el('span', 'master-row-meta', names || 'No components');
+                    meta.title = names || 'No components';
+                    add(row, title, meta, el('span', 'master-row-count', item.descriptorIds.length + ' components'));
+                    if (this.columns.size) {
+                        const values = el('span', 'master-row-values');
+                        for (const id of this.columns) {
+                            const cell = el('span', 'master-row-value');
+                            cell.dataset.column = id;
+                            const value = item.descriptorIds.includes(id)
+                                ? this.showData ? 'Not captured' : 'Present'
+                                : 'Absent';
+                            cell.textContent = (this.ctx.descriptors.find((d) => d.id === id)?.label ?? id) + ': ' + value;
+                            values.append(cell);
+                        }
+                        row.append(values);
+                    }
                     table.append(row);
                 }
                 if (!p.items.length) table.append(note('No matching entities'));
                 wrap.append(table);
                 if (this.showData && this.columns.size) {
                     wrap.append(note('Data previews · first 25 visible entities'));
-                    const rows = Array.from(table.querySelectorAll<HTMLButtonElement>('button.entity-row'));
+                    const rows = Array.from(table.querySelectorAll<HTMLButtonElement>('button.master-row'));
                     void (async () => {
                         for (let i = 0; i < Math.min(25, p.items.length); i++) {
                             if (previewRevision !== this.previewRevision) return;
@@ -640,28 +640,29 @@ export class Entities implements View {
                                     sections: ['components', 'numeric'],
                                 })) as unknown as EntityDetail;
                                 if (previewRevision !== this.previewRevision) return;
-                                let col = 1;
                                 for (const id of this.columns) {
-                                    const cell = rows[i]?.children[++col] as HTMLElement | undefined;
+                                    const cell = Array.from(rows[i]?.querySelectorAll<HTMLElement>('[data-column]') ?? [])
+                                        .find((element) => element.dataset.column === id);
                                     const part = detail.components?.find((c) => c.descriptorId === id);
                                     if (!cell || !part) continue;
+                                    const label = this.ctx.descriptors.find((d) => d.id === id)?.label ?? id;
                                     if (part.numeric) {
                                         const path = this.numericPaths.get(id);
                                         const fields = path
                                             ? part.numeric.filter((n) => n.field === path)
                                             : part.numeric;
-                                        cell.textContent =
+                                        cell.textContent = label + ': ' + (
                                             fields
                                                 .map((n) => n.field + '=' + String(n.special ?? n.value))
-                                                .join(', ') || 'Path unavailable';
+                                                .join(', ') || 'Path unavailable');
                                     } else if (part.value?.kind === 'scalar')
-                                        cell.textContent = String(part.value.value);
-                                    else cell.textContent = 'Present · inspect for data';
+                                        cell.textContent = label + ': ' + String(part.value.value);
+                                    else cell.textContent = label + ': Present · inspect for data';
                                 }
                             } catch {
                                 const row = rows[i];
                                 if (row)
-                                    for (const cell of Array.from(row.children).slice(2))
+                                    for (const cell of row.querySelectorAll('[data-column]'))
                                         cell.textContent = 'Unavailable';
                             }
                         }

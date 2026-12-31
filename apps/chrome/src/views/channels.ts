@@ -1,5 +1,6 @@
-import type { CaptureInfo, EventInfo } from '@forge-ecs/devtools/protocol';
+import type { CaptureInfo, EventInfo, Json } from '@forge-ecs/devtools/protocol';
 import { el, add, button, search, note, section, copy, jsonText } from '../dom';
+import { inspectorMetadata } from '../inspector-fields';
 import { page, paging, rows, split, heading, fail } from './shared';
 import { asArray, type Context, type View } from '../types';
 type Channel = EventInfo;
@@ -104,7 +105,7 @@ export class Channels implements View {
                 ),
                 button('View channel history', () => this.history(x.id)),
                 button('Copy ID', () => copy(x.id)),
-                section('Capture metadata', el('pre', '', jsonText(cap))),
+                section('Capture metadata', inspectorMetadata((cap ?? null) as Json, 'capture')),
             );
             this.panes.showDetail(d);
         } catch (e) {

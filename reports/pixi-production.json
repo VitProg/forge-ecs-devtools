@@ -1,0 +1,32 @@
+[
+  {
+    "tool": "esbuild",
+    "enabled": false,
+    "outputs": 2
+  },
+  {
+    "tool": "esbuild",
+    "enabled": true,
+    "outputs": 10
+  },
+  {
+    "tool": "Vite",
+    "enabled": false,
+    "outputs": 2
+  },
+  {
+    "tool": "Vite",
+    "enabled": true,
+    "outputs": 4
+  },
+  {
+    "tool": "webpack",
+    "enabled": false,
+    "outputs": 2
+  },
+  {
+    "tool": "webpack",
+    "enabled": true,
+    "outputs": 4
+  }
+]

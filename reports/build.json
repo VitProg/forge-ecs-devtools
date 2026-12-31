@@ -3,8 +3,8 @@
   "extensionFiles": [
     "dist\\chrome\\assets\\devtools-P2vkm-QY.js",
     "dist\\chrome\\assets\\modulepreload-polyfill-BnyTyFZV.js",
-    "dist\\chrome\\assets\\panel-D5armyJu.js",
-    "dist\\chrome\\assets\\panel-DEGpqvt8.css",
+    "dist\\chrome\\assets\\panel-B7aCkn6s.js",
+    "dist\\chrome\\assets\\panel-MfUbHk07.css",
     "dist\\chrome\\assets\\preview-CWrl-A3G.js",
     "dist\\chrome\\devtools.html",
     "dist\\chrome\\forge-light.svg",
@@ -16,5 +16,5 @@
     "dist\\chrome\\manifest.json",
     "dist\\chrome\\panel.html"
   ],
-  "createdAt": "2026-12-31T13:44:05.264Z"
+  "createdAt": "2026-12-31T16:10:22.719Z"
 }

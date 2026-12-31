@@ -21,6 +21,10 @@ export const OPERATIONS = [
     'readEvents',
     'readStateChanges',
     'inspectGraph',
+    'renderer.discover', 'renderer.views', 'renderer.children', 'renderer.search',
+    'renderer.resolve', 'renderer.session.open', 'renderer.session.close', 'renderer.session.touch',
+    'renderer.pick.start', 'renderer.pick.poll', 'renderer.pick.stop',
+    'renderer.highlight', 'renderer.clear', 'renderer.focus',
 ] as const;
 export type Operation = (typeof OPERATIONS)[number];
 export type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
@@ -194,3 +198,40 @@ export interface Handshake {
     capabilities: string[];
     limits: Record<string, number>;
 }
+
+export interface RendererProviderInfo {
+    id: string;
+    kind: string;
+    label: string;
+    capabilities: { pick: boolean; highlight: boolean; focus: boolean; batch: boolean };
+}
+export interface RendererTarget {
+    providerId: string;
+    generation: number;
+    nodeId: string;
+    entity?: EntityHandle;
+}
+export interface RendererNode {
+    target: RendererTarget;
+    label: string;
+    kind: string;
+    hasChildren: boolean;
+    owned: boolean;
+}
+export interface RendererView {
+    target: RendererTarget;
+    label: string;
+    kind: string;
+    visible: boolean;
+    details: Json;
+}
+export type RendererPage = Page<RendererNode>;
+export interface RendererPick {
+    revision: number;
+    state: 'hover' | 'selected' | 'cancelled' | 'waiting';
+    target?: RendererTarget;
+    label?: string;
+}
+export interface RendererSession { id: string; providerId: string; expiresAt: number }
+
+export type { RendererProvider, RendererProviderSession } from './renderer-provider.js';

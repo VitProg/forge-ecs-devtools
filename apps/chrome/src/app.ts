@@ -9,11 +9,13 @@ import type {
 } from '@forge-ecs/devtools/protocol';
 import { ChromeTransport, TransportError, type Target } from './transport';
 import { Scheduler } from './scheduler';
+import { installTabStrip } from './tab-strip';
 import { el, add, button, iconButton, select, note, copy } from './dom';
 import { loadSettings, saveSettings, defaults } from './settings';
 import { observeTheme, type ThemeObserver } from './theme';
 import { page } from './views/shared';
 import { Entities } from './views/entity';
+import { SceneView } from './views/scene';
 import { Queries } from './views/queries';
 import { Worlds, Catalog, Observed, Stream, Channels } from './views/catalog';
 import { SettingsView } from './views/settings-view';
@@ -23,6 +25,7 @@ import './style.css';
 const tabs = [
     'Worlds / Stats',
     'Entities',
+    'Scene',
     'Queries',
     'Events',
     'Resources',
@@ -34,6 +37,8 @@ type Tab = (typeof tabs)[number];
 export interface PanelOptions {
     host?: HTMLElement;
     preview?: boolean;
+    fixtureLabel?: string;
+    logoUrls?: { dark: string; light: string };
     request?: (
         op: Operation,
         worldId?: string,
@@ -52,6 +57,7 @@ export async function mountPanel(options: PanelOptions = {}) {
         descriptors: DescriptorInfo[] = [],
         session = '',
         selected: EntityHandle | undefined;
+    let sceneEntity: EntityHandle | undefined;
     let catalogScope = '',
         initialState = '';
     let revision = 0,
@@ -70,10 +76,10 @@ export async function mountPanel(options: PanelOptions = {}) {
     logo.title = 'ForgeECS DevTools';
     logo.setAttribute('aria-label', 'ForgeECS DevTools');
     const darkLogo = el('img', 'brand-mark brand-logo-dark');
-    darkLogo.src = './forge.svg';
+    darkLogo.src = options.logoUrls?.dark ?? './forge.svg';
     darkLogo.alt = '';
     const lightLogo = el('img', 'brand-mark brand-logo-light');
-    lightLogo.src = './forge-light.svg';
+    lightLogo.src = options.logoUrls?.light ?? './forge-light.svg';
     lightLogo.alt = '';
     add(logo, darkLogo, lightLogo, el('strong', '', 'ForgeECS'), el('span', 'brand-label', 'DevTools'));
     const controls = el('div', 'global-controls');
@@ -81,6 +87,7 @@ export async function mountPanel(options: PanelOptions = {}) {
     nav.setAttribute('role', 'tablist');
     nav.setAttribute('aria-label', 'DevTools sections');
     add(app, nav, top, main, footer);
+    const tabStrip = installTabStrip(nav);
     const chromeTransport = options.request
         ? undefined
         : new ChromeTransport(chrome.devtools.inspectedWindow);
@@ -146,6 +153,10 @@ export async function mountPanel(options: PanelOptions = {}) {
             }
             return r.data;
         },
+        openScene(h) {
+            sceneEntity = h;
+            navigate('Scene');
+        },
         selectEntity(h) {
             if (
                 !world ||
@@ -183,14 +194,29 @@ export async function mountPanel(options: PanelOptions = {}) {
         mount();
     }
     function renderNav() {
+        const restoreFocus = nav.contains(document.activeElement);
         nav.replaceChildren();
         for (const t of tabs) {
             const b = button(t, () => navigate(t), t === tab ? 'active' : '');
             b.setAttribute('role', 'tab');
             b.setAttribute('aria-selected', String(t === tab));
+            b.tabIndex = t === tab ? 0 : -1;
             nav.append(b);
         }
+        tabStrip.update();
+        if (restoreFocus) nav.querySelector<HTMLElement>('[aria-selected="true"]')?.focus({ preventScroll: true });
     }
+    const navigateTabs = (e: KeyboardEvent) => {
+        const index = tabs.indexOf(tab);
+        const next =
+            e.key === 'ArrowRight' ? (index + 1) % tabs.length :
+            e.key === 'ArrowLeft' ? (index + tabs.length - 1) % tabs.length :
+            e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : -1;
+        if (next < 0) return;
+        e.preventDefault();
+        navigate(tabs[next]!);
+    };
+    nav.addEventListener('keydown', navigateTabs);
     function mount() {
         view?.dispose?.();
         view = undefined;
@@ -214,6 +240,9 @@ export async function mountPanel(options: PanelOptions = {}) {
                 filter = undefined;
             }
             view = e;
+        } else if (tab === 'Scene') {
+            view = new SceneView(ctx, sceneEntity);
+            sceneEntity = undefined;
         } else if (tab === 'Queries') view = new Queries(ctx);
         else if (tab === 'Events') view = new EventsView(ctx);
         else if (tab === 'Resources') view = new Catalog(ctx, 'resources');
@@ -338,7 +367,7 @@ export async function mountPanel(options: PanelOptions = {}) {
                 lastCapture ? 'Snapshot ' + Math.max(0, Date.now() - lastCapture) + ' ms ago' : 'No snapshot',
             ),
             el('span', 'muted', settings.interval ? 'Auto ' + settings.interval + ' ms' : 'Auto refresh off'),
-            preview ? el('span', 'badge', 'Preview fixture') : null,
+            preview ? el('span', 'badge', options.fixtureLabel ?? 'Preview fixture') : null,
         );
     }
     function resetScope(clearWorld = true) {
@@ -501,6 +530,8 @@ export async function mountPanel(options: PanelOptions = {}) {
             else await this.history.refresh();
         }
         dispose() {
+            tabStrip.dispose();
+            nav.removeEventListener('keydown', navigateTabs);
             this.channels.dispose();
             this.history.dispose();
         }

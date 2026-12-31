@@ -4,7 +4,9 @@
 
 Chrome DevTools extension and an optional development integration package for [ForgeECS](https://github.com/VitProg/forge-ecs).
 
-**Version: 0.1.2.** Inspect worlds, entities, queries, resources, state, events and systems from Chrome DevTools.
+**Version: 0.1.3.** Inspect worlds, entities, queries, resources, state, events and systems from Chrome DevTools.
+
+[PixiJS renderer inspection](packages/devtools-pixi/README.md)
 
 ## Release installation
 

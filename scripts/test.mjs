@@ -3,7 +3,7 @@ import path from 'node:path';
 import { root, files, run, outputDir } from './lib.mjs';
 const candidates = (
     await Promise.all(
-        ['packages/devtools/test', 'apps/chrome/test', 'test/integration'].map((dir) =>
+        ['packages/devtools/test', 'packages/devtools-pixi/test', 'apps/chrome/test', 'test/integration'].map((dir) =>
             files(path.join(root, dir), (file) => /\.test\.(ts|mjs)$/.test(file)),
         ),
     )

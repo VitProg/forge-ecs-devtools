@@ -14,5 +14,5 @@
             "@forge-ecs/devtools/protocol": ["./packages/devtools/src/protocol.ts"]
         }
     },
-    "include": ["packages/devtools/src/**/*.ts", "apps/chrome/src/**/*.ts", "fixtures/**/*.ts"]
+    "include": ["packages/devtools/src/**/*.ts", "packages/devtools-pixi/src/**/*.ts", "apps/chrome/src/**/*.ts", "fixtures/**/*.ts"]
 }

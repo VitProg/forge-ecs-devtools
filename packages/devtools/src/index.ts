@@ -30,6 +30,8 @@ import { DevtoolsError, fail, handle, integer, LIMITS, request } from './validat
 import { snapshot, utf8Bytes } from './value.js';
 import { Journal } from './journal.js';
 import { AutoDiscovery } from './auto-discovery.js';
+import { RendererRegistry, rendererDto, type RendererProvider } from './renderer-bridge.js';
+export type { RendererProvider, RendererProviderSession } from './renderer-provider.js';
 
 export * from './protocol.js';
 export * from './registry.js';
@@ -46,6 +48,8 @@ export interface DevtoolsConnection extends Bridge {
     addWorld(config: WorldDefinition | World): { worldId: string; dispose(): void };
     worldId(world: World): string | undefined;
     dispose(): void;
+    registerRendererProviders(worldId: string, providers: readonly RendererProvider[]): { dispose(): void };
+    registerRendererDiscovery(worldId: string, read: () => readonly RendererProvider[]): { dispose(): void };
     recordEvent(worldId: string, channelId: string, value: unknown): void;
     captureState(worldId: string, stateId: string, value: unknown): void;
     instrumentSystem<T extends System | SystemFunction>(worldId: string, id: string, system: T): T;
@@ -187,6 +191,7 @@ export function attachDevtools(input: AttachOptions | World, overrides?: WorldOv
             journals.delete(r.id);
         }
     }
+    const renderers = new RendererRegistry(unique, clock);
     function get(id: string | undefined): Registry {
         if (disposed) fail('SESSION_CHANGED', 'Bridge disposed');
         const r = id ? worlds.get(id) : undefined;
@@ -219,6 +224,7 @@ export function attachDevtools(input: AttachOptions | World, overrides?: WorldOv
         const remove = () => {
             if (removed) return;
             removed = true;
+            renderers.remove(id);
             r.detachObservers();
             streams.events.dispose();
             streams.states.dispose();
@@ -384,6 +390,7 @@ export function attachDevtools(input: AttachOptions | World, overrides?: WorldOv
                         'events',
                         'systems',
                         'capture',
+                        'renderer',
                     ],
                     limits: LIMITS,
                 };
@@ -404,7 +411,9 @@ export function attachDevtools(input: AttachOptions | World, overrides?: WorldOv
                 if (['describeWorld', 'listDescriptors', 'listResources', 'listState', 'listEvents', 'listSystems', 'setCapture'].includes(req.op))
                     refresh.get(r.id)?.();
                 const { events, states, systems } = journals.get(r.id)!;
-                switch (req.op) {
+                if (req.op.startsWith('renderer.')) {
+                    data = rendererDto(renderers.dispatch(r, req.op, a, limit, cursor));
+                } else switch (req.op) {
                     case 'describeWorld':
                         data = {
                             id: r.id,
@@ -736,6 +745,14 @@ export function attachDevtools(input: AttachOptions | World, overrides?: WorldOv
         sessionId,
         request: dispatch,
         addWorld,
+        registerRendererProviders(worldId, providers) {
+            get(worldId);
+            return renderers.register(worldId, providers);
+        },
+        registerRendererDiscovery(worldId, read) {
+            get(worldId);
+            return renderers.registerDiscovery(worldId, read);
+        },
         worldId: (w) => [...worlds.values()].find((r) => r.world === w && !r.disposed)?.id,
         dispose() {
             if (disposed) return;

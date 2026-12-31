@@ -99,7 +99,7 @@ test('panel navigation, entity filters, query execution and capture use a real b
             findButton(text)!.click();
         };
         await until(() => !!host.textContent?.includes('Registered descriptors'), 'world overview');
-        assert.equal(host.querySelectorAll('[role=tab]').length, 8);
+        assert.equal(host.querySelectorAll('[role=tab]').length, 9);
         const polls = requests.filter((op) => op === 'describeWorld').length;
         await click('Refresh');
         await until(() => requests.filter((op) => op === 'describeWorld').length > polls, 'world refresh');

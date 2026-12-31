@@ -25,6 +25,7 @@ export interface Context {
     settings: Settings;
     call(op: Operation, args?: Record<string, Json>): Promise<Json | undefined>;
     selectEntity(h: EntityHandle): void;
+    openScene(h?: EntityHandle): void;
     selected?: EntityHandle;
     navigate(tab: string): void;
     save(): void;

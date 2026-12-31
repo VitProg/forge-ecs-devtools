@@ -1,0 +1,42 @@
+<!doctype html>
+<html>
+    <head>
+        <meta charset="utf-8" />
+        <title>ForgeECS Pixi fixture</title>
+        <style>
+            body {
+                background: #101827;
+                color: #e5e7eb;
+                font: 16px system-ui;
+                margin: 24px;
+            }
+            a {
+                color: #7dd3fc;
+            }
+            #canvas {
+                width: min(900px, 95vw);
+                height: 480px;
+                margin-top: 16px;
+                border: 1px solid #475569;
+            }
+            button {
+                margin: 4px;
+                padding: 8px;
+            }
+            canvas {
+                display: block;
+            }
+        </style>
+    </head>
+    <body>
+        <h1>ForgeECS Pixi fixture</h1>
+        <nav>
+            <a href="?mode=2d">2D</a> · <a href="?mode=3d">Direct 3D</a> · <a href="?mode=batch">Batch 3D</a>
+        </nav>
+        <p>Open Chrome DevTools → ForgeECS → Scene. Use the controls to pause or replace an entity.</p>
+        <button id="pause">Pause / resume</button><button id="replace">Replace entity</button
+        ><span id="status"></span>
+        <div id="canvas"></div>
+        <script type="module" src="./main.ts"></script>
+    </body>
+</html>

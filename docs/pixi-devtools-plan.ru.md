@@ -164,4 +164,19 @@ const connection = attachDevtools(world);
 
 ## Статус этого документа
 
-Анализ и очередь задач подготовлены. Реализация renderer capabilities и нового npm-пакета не начата этим изменением. Основной существующий план ECS DevTools остаётся отдельным: [38 исходных задач](chrome-devtools-implementation-plan.ru.md), [текущее автоподключение](auto-discovery.ru.md), [протокол адаптера](../packages/devtools/CONTRACT.md).
+Реализованы адаптер, протокол, панель и тестовые сцены. Статус выпуска зависит от проверки согласованных версий интеграций и закреплённого исходного checkout. Публикация не выполнялась. Основной план ECS DevTools остаётся отдельным: [38 задач](chrome-devtools-implementation-plan.ru.md), [автоподключение](auto-discovery.ru.md), [протокол адаптера](../packages/devtools/CONTRACT.md).
+
+### Свидетельства реализации
+
+| Задачи | Где проверять |
+| --- | --- |
+| PX01–PX04 | [Контракт и ограничения](renderer-provider-contract.md), [протокол](../packages/devtools/src/protocol.ts), [проверки сессий](../packages/devtools/test/renderer-lifecycle.test.ts) |
+| PX05–PX08 | [Пакет](../packages/devtools-pixi), [2D](../packages/devtools-pixi/src/provider-2d.ts), [3D](../packages/devtools-pixi/src/provider-3d.ts), TypeScript и runtime-тесты |
+| PX09–PX14 | [Панель Scene](../apps/chrome/src/views/scene.ts), [UI lifecycle](../apps/chrome/test/scene-lifecycle.test.ts), [общий provider](../packages/devtools-pixi/src/common.ts) |
+| PX15–PX18 | [Точный выбор](../packages/devtools-pixi/src/exact-pick.ts), [runtime-тесты](../packages/devtools-pixi/test), проверка lease при запросе и освобождение по таймеру |
+| PX19 | `npm run check:production`, отчёт [Pixi production](../reports/pixi-production.json), [CPU sync benchmark](../reports/pixi-sync.json) |
+| PX20 | [Сцены](../fixtures/pixi) с режимами 2D, direct 3D и batch; Chrome проверен на 2D, direct 3D и batch; [2D](images/pixi-2d-scene.png), [3D](images/pixi-3d-scene.png), [batch](images/pixi-batch-scene.png) |
+| PX21 | Руководства пакета [EN](../packages/devtools-pixi/README.md), [RU](../packages/devtools-pixi/README.ru.md), [ES](../packages/devtools-pixi/README.es.md) |
+| PX22 | [Чеклист выпуска](pixi-release-checklist.ru.md), `npm run check:pack` и SHA-256 в отчёте после успешного прогона |
+
+Наличие файлов само по себе не подтверждает браузерную приёмку и доступность версий в npm. Перед выпуском завершить проверки из чеклиста на закреплённых исходниках.

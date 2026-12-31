@@ -4,6 +4,8 @@
 
 Расширение Chrome и дополнительный development-адаптер для [ForgeECS](https://github.com/VitProg/forge-ecs). Панель показывает явно зарегистрированные миры, сущности, запросы и диагностические журналы.
 
+[Инспекция рендеринга PixiJS](packages/devtools-pixi/README.ru.md)
+
 ## Установка
 
 1. Скачайте ZIP расширения из [GitHub Release](https://github.com/VitProg/forge-ecs-devtools/releases). Скачайте `forge-ecs-devtools-chrome.zip`, а не автоматически созданный Source code ZIP. Распакуйте его в постоянную папку.
