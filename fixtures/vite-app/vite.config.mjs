@@ -10,5 +10,15 @@ export default defineConfig({
         strictPort: true,
         fs: { allow: [fileURLToPath(new URL('../../', import.meta.url)), coreRoot] },
     },
-    build: { target: 'chrome120', outDir: '../../dist/fixture', emptyOutDir: true },
+    build: {
+        target: 'chrome120',
+        outDir: '../../dist/fixture',
+        emptyOutDir: true,
+        rolldownOptions: {
+            input: {
+                index: fileURLToPath(new URL('./index.html', import.meta.url)),
+                auto: fileURLToPath(new URL('./auto.html', import.meta.url)),
+            },
+        },
+    },
 });

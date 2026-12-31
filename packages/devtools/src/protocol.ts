@@ -57,6 +57,7 @@ export interface Page<T> {
 export interface DescriptorInfo {
     id: string;
     label: string;
+    description?: string;
     kind: 'component' | 'tag' | 'numeric' | 'multi' | 'relation';
     key?: string;
     stableId?: string;
@@ -117,13 +118,20 @@ export interface EntityDetail {
 export interface ResourceInfo {
     id: string;
     label: string;
+    description?: string;
     present: boolean;
     revision?: string;
     stateId?: string;
 }
+export interface EventInfo {
+    id: string;
+    label: string;
+    description?: string;
+}
 export interface StateInfo {
     id: string;
     label: string;
+    description?: string;
     present: boolean;
     version?: number;
     dirty?: number;
@@ -133,6 +141,7 @@ export interface StateInfo {
 export interface SystemInfo {
     id: string;
     label: string;
+    description?: string;
     phase?: string;
     group?: string;
     order?: number;

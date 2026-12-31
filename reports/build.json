@@ -3,7 +3,7 @@
   "extensionFiles": [
     "dist\\chrome\\assets\\devtools-P2vkm-QY.js",
     "dist\\chrome\\assets\\modulepreload-polyfill-BnyTyFZV.js",
-    "dist\\chrome\\assets\\panel-CE0ySKVF.js",
+    "dist\\chrome\\assets\\panel-D5armyJu.js",
     "dist\\chrome\\assets\\panel-DEGpqvt8.css",
     "dist\\chrome\\assets\\preview-CWrl-A3G.js",
     "dist\\chrome\\devtools.html",
@@ -16,5 +16,5 @@
     "dist\\chrome\\manifest.json",
     "dist\\chrome\\panel.html"
   ],
-  "createdAt": "2026-12-31T12:52:05.951Z"
+  "createdAt": "2026-12-31T13:44:05.264Z"
 }

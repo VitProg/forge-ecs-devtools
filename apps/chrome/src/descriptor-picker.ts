@@ -61,7 +61,7 @@ export function descriptorPicker(options: DescriptorPickerOptions): HTMLElement 
         let total = 0;
         for (const descriptor of options.descriptors) {
             if (!activeKinds.includes(descriptor.kind) || selected.has(descriptor.id)) continue;
-            const haystack = [descriptor.label, descriptor.id, descriptor.kind, descriptor.key, descriptor.stableId]
+            const haystack = [descriptor.label, descriptor.description, descriptor.id, descriptor.kind, descriptor.key, descriptor.stableId]
                 .filter(Boolean).join(' ').toLowerCase();
             if (query && !haystack.includes(query)) continue;
             total++;
@@ -73,7 +73,8 @@ export function descriptorPicker(options: DescriptorPickerOptions): HTMLElement 
                 close(true);
                 options.onAdd(descriptor.id);
             });
-            item.title = descriptor.label + ' · ' + descriptor.kind + ' · ' + descriptor.id;
+            item.title = descriptor.label + ' · ' + descriptor.kind + ' · ' + descriptor.id
+                + (descriptor.description ? '\n' + descriptor.description : '');
             results.append(item);
         }
         status.textContent = total > resultLimit

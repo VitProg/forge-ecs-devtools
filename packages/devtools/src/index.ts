@@ -23,12 +23,13 @@ import {
     type SystemInfo,
     type ValueNode,
 } from './protocol.js';
-import { Registry, entityHandle, type WorldDefinition } from './registry.js';
+import { Registry, entityHandle, clipText, type WorldDefinition } from './registry.js';
 import { bindQuery, cursorDecode, cursorEncode, handleKey, queryPage } from './query.js';
 import { relationPage, relationSlice } from './relations.js';
 import { DevtoolsError, fail, handle, integer, LIMITS, request } from './validate.js';
 import { snapshot, utf8Bytes } from './value.js';
 import { Journal } from './journal.js';
+import { AutoDiscovery } from './auto-discovery.js';
 
 export * from './protocol.js';
 export * from './registry.js';
@@ -39,9 +40,10 @@ export interface AttachOptions {
     enabled: boolean;
     worlds?: readonly WorldDefinition[];
 }
+export type WorldOverrides = Partial<Omit<WorldDefinition, 'world'>> & { enabled?: boolean };
 export interface DevtoolsConnection extends Bridge {
     readonly sessionId: string;
-    addWorld(config: WorldDefinition): { worldId: string; dispose(): void };
+    addWorld(config: WorldDefinition | World): { worldId: string; dispose(): void };
     worldId(world: World): string | undefined;
     dispose(): void;
     recordEvent(worldId: string, channelId: string, value: unknown): void;
@@ -147,14 +149,24 @@ function nowMs(): number {
 }
 
 /** Создаёт явно включённый bridge. Импорт модуля не меняет глобальное окружение. */
-export function attachDevtools(options: AttachOptions): DevtoolsConnection {
+export function attachDevtools(options: AttachOptions): DevtoolsConnection;
+export function attachDevtools(world: World, overrides?: WorldOverrides): DevtoolsConnection;
+export function attachDevtools(input: AttachOptions | World, overrides?: WorldOverrides): DevtoolsConnection {
+    let options: AttachOptions = 'enabled' in input
+        ? input
+        : { enabled: overrides?.enabled ?? true, worlds: [{ ...overrides, world: input, label: overrides?.label ?? 'World', observeCore: overrides?.observeCore ?? true }] };
+    const automatic = !('enabled' in input);
     let initial = options.worlds;
     const enabled = options.enabled;
-    // Замыкания bridge не должны удерживать исходный список миров после detach.
     options = { enabled };
+    // Замыкания bridge не должны удерживать исходный список миров после detach.
+
     const sessionId = unique(),
         worlds = new Map<string, Registry>(),
         cleanup = new Map<string, () => void>();
+    const refresh = new Map<string, () => void>();
+    const profiling = new Map<string, () => void>();
+    const observations = new Map<string, () => void>();
     const journals = new Map<string, { events: Journal; states: Journal; systems: Journal }>();
     let disposed = false,
         next = 0;
@@ -182,12 +194,16 @@ export function attachDevtools(options: AttachOptions): DevtoolsConnection {
         if (!r || r.disposed) fail('WORLD_GONE', 'World unavailable');
         return r;
     }
-    function addWorld(config: WorldDefinition): { worldId: string; dispose(): void } {
+    function addWorld(input: WorldDefinition | World): { worldId: string; dispose(): void } {
+        const bare = !('world' in input);
+        const config: WorldDefinition = bare ? { world: input as World, label: 'World', observeCore: true } : input as WorldDefinition;
+        const discovery = bare || automatic ? new AutoDiscovery(config) : undefined;
         if (disposed || !enabled) fail('UNSUPPORTED_CAPABILITY', 'Bridge disabled');
         if ([...worlds.values()].some((r) => r.world === config.world))
             fail('BUSY', 'World already attached');
         const id = sessionId + ':w' + ++next,
-            r = new Registry(id, config);
+            r = new Registry(id, discovery ? discovery.read(config.world) : config);
+        if (discovery) refresh.set(id, () => r.merge(discovery.read(config.world)));
         worlds.set(id, r);
         const streams = {
             events: new Journal('events', clock),
@@ -195,68 +211,10 @@ export function attachDevtools(options: AttachOptions): DevtoolsConnection {
             systems: new Journal('systems', clock),
         };
         journals.set(id, streams);
-        const { events, states } = streams;
-        const off: (() => void)[] = [];
         r.detachObservers = () => {
-            for (const f of off.splice(0)) f();
+            observations.get(id + ':events')?.();
+            observations.get(id + ':state')?.();
         };
-        if (config.observeCore) {
-            const bus = config.world.events as unknown as {
-                observe?: (
-                    fn: (o: { definition: { key: symbol }; value: unknown; stage: string }) => void,
-                ) => () => void;
-            };
-            const state = config.world.state as unknown as {
-                observeDispatch?: (
-                    fn: (o: {
-                        definition: { key: symbol };
-                        handle: { read(): object };
-                        dirty: number;
-                        version: number;
-                        stage: string;
-                    }) => void,
-                ) => () => void;
-            };
-            try {
-                if (bus.observe)
-                    off.push(
-                        bus.observe((o) => {
-                            const d = r.byEvent.get(o.definition.key);
-                            if (d && events.info().enabled)
-                                events.append(
-                                    'dispatch-' + o.stage,
-                                    d.id,
-                                    o.value,
-                                    { worldId: id, provenance: 'core-send' },
-                                    d.project,
-                                );
-                        }),
-                    );
-                if (state.observeDispatch)
-                    off.push(
-                        state.observeDispatch((o) => {
-                            const d = r.byState.get(o.definition.key);
-                            if (d && states.info().enabled)
-                                states.append(
-                                    'dispatch-' + o.stage,
-                                    d.id,
-                                    o.handle.read(),
-                                    {
-                                        worldId: id,
-                                        dirty: o.dirty >>> 0,
-                                        version: o.version,
-                                        provenance: 'core-dispatch',
-                                    },
-                                    d.project,
-                                );
-                        }),
-                    );
-            } catch (e) {
-                r.detachObservers();
-                worlds.delete(id);
-                throw e;
-            }
-        }
         let removed = false;
         const remove = () => {
             if (removed) return;
@@ -265,6 +223,8 @@ export function attachDevtools(options: AttachOptions): DevtoolsConnection {
             streams.events.dispose();
             streams.states.dispose();
             streams.systems.dispose();
+            profiling.get(id)?.();
+            refresh.delete(id);
             journals.delete(id);
             worlds.delete(id);
             cleanup.delete(id);
@@ -441,6 +401,8 @@ export function attachDevtools(options: AttachOptions): DevtoolsConnection {
                 );
             else {
                 const r = get(req.worldId);
+                if (['describeWorld', 'listDescriptors', 'listResources', 'listState', 'listEvents', 'listSystems', 'setCapture'].includes(req.op))
+                    refresh.get(r.id)?.();
                 const { events, states, systems } = journals.get(r.id)!;
                 switch (req.op) {
                     case 'describeWorld':
@@ -512,7 +474,9 @@ export function attachDevtools(options: AttachOptions): DevtoolsConnection {
                         data = page(
                             [...r.events.values()].map((d) => ({
                                 id: d.id,
-                                label: (d.label ?? d.definition.name ?? d.id).slice(0, 512),
+                                label: clipText(d.label, 512) ?? clipText(d.definition.name, 512) ?? d.id,
+                                ...(clipText(d.description ?? ('description' in d.definition ? d.definition.description : undefined), 2048)
+                                    ? { description: clipText(d.description ?? ('description' in d.definition ? d.definition.description : undefined), 2048)! } : {}),
                             })),
                             cursor,
                             limit,
@@ -604,6 +568,8 @@ export function attachDevtools(options: AttachOptions): DevtoolsConnection {
                         if (!stream || typeof a.enabled !== 'boolean' || typeof a.owner !== 'string')
                             fail('INVALID_REQUEST', 'Invalid capture request');
                         stream.set(a.owner, a.enabled);
+                        if (stream === systems) updateProfiling(r, systems);
+                        else updateObservation(r, stream, stream === events ? 'events' : 'state');
                         data = [events.info(), states.info(), systems.info()];
                         break;
                     }
@@ -645,6 +611,89 @@ export function attachDevtools(options: AttachOptions): DevtoolsConnection {
             };
         }
     }
+    /** Подключает нативное наблюдение только на время записи выбранного потока. */
+    function updateObservation(r: Registry, journal: Journal, stream: 'events' | 'state'): void {
+        const key = r.id + ':' + stream;
+        observations.get(key)?.();
+        const lease = journal.info();
+        if (!lease.enabled || !r.config.observeCore) return;
+        let off: (() => void) | undefined;
+        if (stream === 'events') {
+            const bus = r.world.events as unknown as {
+                observe?: (fn: (o: { definition: { key: symbol }; value: unknown; stage: string }) => void) => () => void;
+            };
+            off = bus.observe?.((o) => {
+                if (!journal.info().enabled) { observations.get(key)?.(); return; }
+                const d = r.byEvent.get(o.definition.key);
+                if (d) journal.append('dispatch-' + o.stage, d.id, o.value,
+                    { worldId: r.id, provenance: 'core-send' }, d.project);
+            });
+        } else {
+            const state = r.world.state as unknown as {
+                observeDispatch?: (fn: (o: {
+                    definition: { key: symbol }; handle: { read(): object };
+                    dirty: number; version: number; stage: string;
+                }) => void) => () => void;
+            };
+            off = state.observeDispatch?.((o) => {
+                if (!journal.info().enabled) { observations.get(key)?.(); return; }
+                const d = r.byState.get(o.definition.key);
+                if (d) journal.append('dispatch-' + o.stage, d.id, o.handle.read(), {
+                    worldId: r.id, dirty: o.dirty >>> 0, version: o.version, provenance: 'core-dispatch',
+                }, d.project);
+            });
+        }
+        if (!off) return;
+        let timer: ReturnType<typeof setTimeout>;
+        const expire = () => {
+            const current = journal.info();
+            if (!current.enabled) observations.get(key)?.();
+            else timer = setTimeout(expire, Math.max(1, (current.expiresAt ?? Date.now()) - Date.now()));
+        };
+        timer = setTimeout(expire, Math.max(1, (lease.expiresAt ?? Date.now()) - Date.now()));
+        observations.set(key, () => {
+            clearTimeout(timer);
+            off!();
+            observations.delete(key);
+        });
+    }
+    /** Устанавливает наблюдатель только на время активной аренды профилирования. */
+    function updateProfiling(r: Registry, journal: Journal): void {
+        profiling.get(r.id)?.();
+        const lease = journal.info();
+        if (!lease.enabled || !refresh.has(r.id)) return;
+        const registry = r.world.systems as unknown as {
+            observeExecutions?: (observer: (entry: { system: { id: number; sequence: number }; durationMs: number; error?: unknown }) => void) => () => void;
+        };
+        if (!registry.observeExecutions) return;
+        const off = registry.observeExecutions((entry) => {
+            if (!journal.info().enabled) {
+                profiling.get(r.id)?.();
+                return;
+            }
+            let info = [...r.systems.values()].find((x) => x.sequence === entry.system.sequence);
+            if (!info) {
+                refresh.get(r.id)?.();
+                info = [...r.systems.values()].find((x) => x.sequence === entry.system.sequence);
+            }
+            if (!info || r.manuallyInstrumented.has(info.id)) return;
+            const ms = entry.durationMs;
+            recordSample(r, info.id, ms, journal, 'core-invocation');
+            if ('error' in entry) info.lastErrorPhase = 'update';
+        });
+        let timer: ReturnType<typeof setTimeout>;
+        const expire = () => {
+            const current = journal.info();
+            if (!current.enabled) profiling.get(r.id)?.();
+            else timer = setTimeout(expire, Math.max(1, (current.expiresAt ?? Date.now()) - Date.now()));
+        };
+        timer = setTimeout(expire, Math.max(1, (lease.expiresAt ?? Date.now()) - Date.now()));
+        profiling.set(r.id, () => {
+            clearTimeout(timer);
+            off();
+            profiling.delete(r.id);
+        });
+    }
     function lifecycle<T>(r: Registry, id: string, phase: 'init' | 'update' | 'destroy', action: () => T): T {
         const info = r.systems.get(id);
         try {
@@ -668,20 +717,20 @@ export function attachDevtools(options: AttachOptions): DevtoolsConnection {
         try {
             return action();
         } finally {
-            const ms = Math.max(0, nowMs() - start),
-                calls = (info.calls ?? 0) + 1;
-            r.sample(id, ms);
-            info.lastMs = ms;
-            info.maxMs = Math.max(info.maxMs ?? 0, ms);
-            info.meanMs = (info.meanMs ?? 0) + (ms - (info.meanMs ?? 0)) / calls;
-            info.calls = calls;
-            systems.append(
-                'update',
-                id,
-                { durationMs: ms },
-                { worldId: r.id, provenance: 'wrapped-invocation' },
-            );
+            const ms = Math.max(0, nowMs() - start);
+            recordSample(r, id, ms, systems, 'wrapped-invocation');
         }
+    }
+    function recordSample(r: Registry, id: string, ms: number, systems: Journal, provenance: string): void {
+        const info = r.systems.get(id);
+        if (!info) return;
+        const calls = (info.calls ?? 0) + 1;
+        r.sample(id, ms);
+        info.lastMs = ms;
+        info.maxMs = Math.max(info.maxMs ?? 0, ms);
+        info.meanMs = (info.meanMs ?? 0) + (ms - (info.meanMs ?? 0)) / calls;
+        info.calls = calls;
+        systems.append('update', id, { durationMs: ms }, { worldId: r.id, provenance });
     }
     const connection: DevtoolsConnection = {
         sessionId,
@@ -714,6 +763,7 @@ export function attachDevtools(options: AttachOptions): DevtoolsConnection {
         instrumentSystem<T extends System | SystemFunction>(worldId: string, id: string, system: T): T {
             const r = get(worldId);
             if (!r.systems.has(id)) fail('UNKNOWN_DESCRIPTOR', 'System unavailable');
+            r.manuallyInstrumented.add(id);
             if (typeof system === 'function')
                 return function (this: unknown, ...args: Parameters<SystemFunction>) {
                     return lifecycle(r, id, 'update', () =>
@@ -738,6 +788,7 @@ export function attachDevtools(options: AttachOptions): DevtoolsConnection {
         instrumentDefinition<C extends object>(worldId: string, id: string, definition: SystemDefinition<C>) {
             const r = get(worldId);
             if (!r.systems.has(id)) fail('UNKNOWN_DESCRIPTOR', 'System unavailable');
+            r.manuallyInstrumented.add(id);
             const wrapped: SystemDefinition<C> = {
                 createContext: (w: World) => lifecycle(r, id, 'init', () => definition.createContext(w)),
                 init: (ctx: C, w: World) => lifecycle(r, id, 'init', () => definition.init?.(ctx, w)),

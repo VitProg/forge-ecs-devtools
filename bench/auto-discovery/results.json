@@ -1,0 +1,626 @@
+{
+  "node": "v24.24.0",
+  "v8": "13.6.233.17-node.66",
+  "summary": {
+    "baseline": {
+      "systems": {
+        "medianMs": 58.901,
+        "minMs": 51.302,
+        "maxMs": 70.8443
+      },
+      "query": {
+        "medianMs": 104.2817,
+        "minMs": 91.4289,
+        "maxMs": 111.85830000000001
+      },
+      "events-state": {
+        "medianMs": 100.51369999999997,
+        "minMs": 90.87360000000001,
+        "maxMs": 116.17410000000001
+      }
+    },
+    "candidate": {
+      "systems": {
+        "medianMs": 54.6645,
+        "minMs": 52.322399999999995,
+        "maxMs": 64.85629999999999
+      },
+      "query": {
+        "medianMs": 98.61500000000001,
+        "minMs": 89.0737,
+        "maxMs": 114.76940000000002
+      },
+      "events-state": {
+        "medianMs": 95.08500000000001,
+        "minMs": 88.56139999999999,
+        "maxMs": 114.2964
+      }
+    },
+    "restored": {
+      "systems": {
+        "medianMs": 58.4117,
+        "minMs": 54.6038,
+        "maxMs": 67.45939999999999
+      },
+      "query": {
+        "medianMs": 104.4394,
+        "minMs": 96.78550000000001,
+        "maxMs": 108.80680000000001
+      },
+      "events-state": {
+        "medianMs": 101.68060000000003,
+        "minMs": 91.0455,
+        "maxMs": 111.76599999999996
+      }
+    }
+  },
+  "rows": [
+    {
+      "round": 0,
+      "label": "baseline",
+      "results": [
+        {
+          "kind": "systems",
+          "elapsedMs": 52.8944,
+          "iterations": 300000,
+          "warmup": 60000,
+          "checksum": 11520000
+        },
+        {
+          "kind": "query",
+          "elapsedMs": 111.85830000000001,
+          "iterations": 4000,
+          "warmup": 800,
+          "checksum": 14400000
+        },
+        {
+          "kind": "events-state",
+          "elapsedMs": 93.32520000000005,
+          "iterations": 30000,
+          "warmup": 6000,
+          "checksum": 1188000
+        }
+      ]
+    },
+    {
+      "round": 0,
+      "label": "candidate",
+      "results": [
+        {
+          "kind": "systems",
+          "elapsedMs": 52.6357,
+          "iterations": 300000,
+          "warmup": 60000,
+          "checksum": 11520000
+        },
+        {
+          "kind": "query",
+          "elapsedMs": 89.96689999999998,
+          "iterations": 4000,
+          "warmup": 800,
+          "checksum": 14400000
+        },
+        {
+          "kind": "events-state",
+          "elapsedMs": 95.08500000000001,
+          "iterations": 30000,
+          "warmup": 6000,
+          "checksum": 1188000
+        }
+      ]
+    },
+    {
+      "round": 0,
+      "label": "restored",
+      "results": [
+        {
+          "kind": "systems",
+          "elapsedMs": 67.45939999999999,
+          "iterations": 300000,
+          "warmup": 60000,
+          "checksum": 11520000
+        },
+        {
+          "kind": "query",
+          "elapsedMs": 104.4394,
+          "iterations": 4000,
+          "warmup": 800,
+          "checksum": 14400000
+        },
+        {
+          "kind": "events-state",
+          "elapsedMs": 105.05919999999998,
+          "iterations": 30000,
+          "warmup": 6000,
+          "checksum": 1188000
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "label": "restored",
+      "results": [
+        {
+          "kind": "systems",
+          "elapsedMs": 64.4484,
+          "iterations": 300000,
+          "warmup": 60000,
+          "checksum": 11520000
+        },
+        {
+          "kind": "query",
+          "elapsedMs": 108.80680000000001,
+          "iterations": 4000,
+          "warmup": 800,
+          "checksum": 14400000
+        },
+        {
+          "kind": "events-state",
+          "elapsedMs": 110.0831,
+          "iterations": 30000,
+          "warmup": 6000,
+          "checksum": 1188000
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "label": "candidate",
+      "results": [
+        {
+          "kind": "systems",
+          "elapsedMs": 64.85629999999999,
+          "iterations": 300000,
+          "warmup": 60000,
+          "checksum": 11520000
+        },
+        {
+          "kind": "query",
+          "elapsedMs": 114.76940000000002,
+          "iterations": 4000,
+          "warmup": 800,
+          "checksum": 14400000
+        },
+        {
+          "kind": "events-state",
+          "elapsedMs": 114.2964,
+          "iterations": 30000,
+          "warmup": 6000,
+          "checksum": 1188000
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "label": "baseline",
+      "results": [
+        {
+          "kind": "systems",
+          "elapsedMs": 63.64089999999999,
+          "iterations": 300000,
+          "warmup": 60000,
+          "checksum": 11520000
+        },
+        {
+          "kind": "query",
+          "elapsedMs": 107.0266,
+          "iterations": 4000,
+          "warmup": 800,
+          "checksum": 14400000
+        },
+        {
+          "kind": "events-state",
+          "elapsedMs": 116.17410000000001,
+          "iterations": 30000,
+          "warmup": 6000,
+          "checksum": 1188000
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "label": "baseline",
+      "results": [
+        {
+          "kind": "systems",
+          "elapsedMs": 70.8443,
+          "iterations": 300000,
+          "warmup": 60000,
+          "checksum": 11520000
+        },
+        {
+          "kind": "query",
+          "elapsedMs": 104.2817,
+          "iterations": 4000,
+          "warmup": 800,
+          "checksum": 14400000
+        },
+        {
+          "kind": "events-state",
+          "elapsedMs": 103.29359999999997,
+          "iterations": 30000,
+          "warmup": 6000,
+          "checksum": 1188000
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "label": "candidate",
+      "results": [
+        {
+          "kind": "systems",
+          "elapsedMs": 55.244200000000006,
+          "iterations": 300000,
+          "warmup": 60000,
+          "checksum": 11520000
+        },
+        {
+          "kind": "query",
+          "elapsedMs": 99.39410000000001,
+          "iterations": 4000,
+          "warmup": 800,
+          "checksum": 14400000
+        },
+        {
+          "kind": "events-state",
+          "elapsedMs": 105.45559999999995,
+          "iterations": 30000,
+          "warmup": 6000,
+          "checksum": 1188000
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "label": "restored",
+      "results": [
+        {
+          "kind": "systems",
+          "elapsedMs": 58.4117,
+          "iterations": 300000,
+          "warmup": 60000,
+          "checksum": 11520000
+        },
+        {
+          "kind": "query",
+          "elapsedMs": 102.3638,
+          "iterations": 4000,
+          "warmup": 800,
+          "checksum": 14400000
+        },
+        {
+          "kind": "events-state",
+          "elapsedMs": 111.76599999999996,
+          "iterations": 30000,
+          "warmup": 6000,
+          "checksum": 1188000
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "label": "restored",
+      "results": [
+        {
+          "kind": "systems",
+          "elapsedMs": 56.295899999999996,
+          "iterations": 300000,
+          "warmup": 60000,
+          "checksum": 11520000
+        },
+        {
+          "kind": "query",
+          "elapsedMs": 106.07919999999999,
+          "iterations": 4000,
+          "warmup": 800,
+          "checksum": 14400000
+        },
+        {
+          "kind": "events-state",
+          "elapsedMs": 98.76150000000001,
+          "iterations": 30000,
+          "warmup": 6000,
+          "checksum": 1188000
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "label": "candidate",
+      "results": [
+        {
+          "kind": "systems",
+          "elapsedMs": 55.151,
+          "iterations": 300000,
+          "warmup": 60000,
+          "checksum": 11520000
+        },
+        {
+          "kind": "query",
+          "elapsedMs": 103.69909999999999,
+          "iterations": 4000,
+          "warmup": 800,
+          "checksum": 14400000
+        },
+        {
+          "kind": "events-state",
+          "elapsedMs": 96.30149999999998,
+          "iterations": 30000,
+          "warmup": 6000,
+          "checksum": 1188000
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "label": "baseline",
+      "results": [
+        {
+          "kind": "systems",
+          "elapsedMs": 64.491,
+          "iterations": 300000,
+          "warmup": 60000,
+          "checksum": 11520000
+        },
+        {
+          "kind": "query",
+          "elapsedMs": 111.8132,
+          "iterations": 4000,
+          "warmup": 800,
+          "checksum": 14400000
+        },
+        {
+          "kind": "events-state",
+          "elapsedMs": 100.80380000000002,
+          "iterations": 30000,
+          "warmup": 6000,
+          "checksum": 1188000
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "label": "baseline",
+      "results": [
+        {
+          "kind": "systems",
+          "elapsedMs": 58.901,
+          "iterations": 300000,
+          "warmup": 60000,
+          "checksum": 11520000
+        },
+        {
+          "kind": "query",
+          "elapsedMs": 99.56710000000001,
+          "iterations": 4000,
+          "warmup": 800,
+          "checksum": 14400000
+        },
+        {
+          "kind": "events-state",
+          "elapsedMs": 100.51369999999997,
+          "iterations": 30000,
+          "warmup": 6000,
+          "checksum": 1188000
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "label": "candidate",
+      "results": [
+        {
+          "kind": "systems",
+          "elapsedMs": 52.322399999999995,
+          "iterations": 300000,
+          "warmup": 60000,
+          "checksum": 11520000
+        },
+        {
+          "kind": "query",
+          "elapsedMs": 98.61500000000001,
+          "iterations": 4000,
+          "warmup": 800,
+          "checksum": 14400000
+        },
+        {
+          "kind": "events-state",
+          "elapsedMs": 91.9221,
+          "iterations": 30000,
+          "warmup": 6000,
+          "checksum": 1188000
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "label": "restored",
+      "results": [
+        {
+          "kind": "systems",
+          "elapsedMs": 60.5396,
+          "iterations": 300000,
+          "warmup": 60000,
+          "checksum": 11520000
+        },
+        {
+          "kind": "query",
+          "elapsedMs": 108.34259999999998,
+          "iterations": 4000,
+          "warmup": 800,
+          "checksum": 14400000
+        },
+        {
+          "kind": "events-state",
+          "elapsedMs": 91.0455,
+          "iterations": 30000,
+          "warmup": 6000,
+          "checksum": 1188000
+        }
+      ]
+    },
+    {
+      "round": 5,
+      "label": "restored",
+      "results": [
+        {
+          "kind": "systems",
+          "elapsedMs": 54.6038,
+          "iterations": 300000,
+          "warmup": 60000,
+          "checksum": 11520000
+        },
+        {
+          "kind": "query",
+          "elapsedMs": 98.58700000000002,
+          "iterations": 4000,
+          "warmup": 800,
+          "checksum": 14400000
+        },
+        {
+          "kind": "events-state",
+          "elapsedMs": 92.26669999999996,
+          "iterations": 30000,
+          "warmup": 6000,
+          "checksum": 1188000
+        }
+      ]
+    },
+    {
+      "round": 5,
+      "label": "candidate",
+      "results": [
+        {
+          "kind": "systems",
+          "elapsedMs": 52.8399,
+          "iterations": 300000,
+          "warmup": 60000,
+          "checksum": 11520000
+        },
+        {
+          "kind": "query",
+          "elapsedMs": 93.1146,
+          "iterations": 4000,
+          "warmup": 800,
+          "checksum": 14400000
+        },
+        {
+          "kind": "events-state",
+          "elapsedMs": 91.10929999999996,
+          "iterations": 30000,
+          "warmup": 6000,
+          "checksum": 1188000
+        }
+      ]
+    },
+    {
+      "round": 5,
+      "label": "baseline",
+      "results": [
+        {
+          "kind": "systems",
+          "elapsedMs": 51.7611,
+          "iterations": 300000,
+          "warmup": 60000,
+          "checksum": 11520000
+        },
+        {
+          "kind": "query",
+          "elapsedMs": 91.4289,
+          "iterations": 4000,
+          "warmup": 800,
+          "checksum": 14400000
+        },
+        {
+          "kind": "events-state",
+          "elapsedMs": 90.87360000000001,
+          "iterations": 30000,
+          "warmup": 6000,
+          "checksum": 1188000
+        }
+      ]
+    },
+    {
+      "round": 6,
+      "label": "baseline",
+      "results": [
+        {
+          "kind": "systems",
+          "elapsedMs": 51.302,
+          "iterations": 300000,
+          "warmup": 60000,
+          "checksum": 11520000
+        },
+        {
+          "kind": "query",
+          "elapsedMs": 102.9956,
+          "iterations": 4000,
+          "warmup": 800,
+          "checksum": 14400000
+        },
+        {
+          "kind": "events-state",
+          "elapsedMs": 94.05669999999998,
+          "iterations": 30000,
+          "warmup": 6000,
+          "checksum": 1188000
+        }
+      ]
+    },
+    {
+      "round": 6,
+      "label": "candidate",
+      "results": [
+        {
+          "kind": "systems",
+          "elapsedMs": 54.6645,
+          "iterations": 300000,
+          "warmup": 60000,
+          "checksum": 11520000
+        },
+        {
+          "kind": "query",
+          "elapsedMs": 89.0737,
+          "iterations": 4000,
+          "warmup": 800,
+          "checksum": 14400000
+        },
+        {
+          "kind": "events-state",
+          "elapsedMs": 88.56139999999999,
+          "iterations": 30000,
+          "warmup": 6000,
+          "checksum": 1188000
+        }
+      ]
+    },
+    {
+      "round": 6,
+      "label": "restored",
+      "results": [
+        {
+          "kind": "systems",
+          "elapsedMs": 56.4106,
+          "iterations": 300000,
+          "warmup": 60000,
+          "checksum": 11520000
+        },
+        {
+          "kind": "query",
+          "elapsedMs": 96.78550000000001,
+          "iterations": 4000,
+          "warmup": 800,
+          "checksum": 14400000
+        },
+        {
+          "kind": "events-state",
+          "elapsedMs": 101.68060000000003,
+          "iterations": 30000,
+          "warmup": 6000,
+          "checksum": 1188000
+        }
+      ]
+    }
+  ]
+}

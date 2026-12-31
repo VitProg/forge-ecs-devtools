@@ -13,10 +13,16 @@ import type {
 import { fail } from './validate.js';
 import type { DescriptorInfo, EntityHandle, Json, ResourceInfo, StateInfo, SystemInfo } from './protocol.js';
 
+/** Ограничивает необязательные метаданные, поступившие из JavaScript. */
+export function clipText(value: unknown, limit: number): string | undefined {
+    return typeof value === 'string' ? value.slice(0, limit) : undefined;
+}
+
 export interface Definition<D extends DescriptorBase = DescriptorBase> {
     id: string;
     definition: D;
     label?: string;
+    description?: string;
     key?: string;
     project?: (value: any) => unknown;
     /** Возвращает ревизию Multi, если приложение отслеживает изменения. */
@@ -26,12 +32,14 @@ export interface StateDefinition {
     id: string;
     definition: StateDef<any, any, any, any>;
     label?: string;
+    description?: string;
     project?: (data: any) => unknown;
 }
 export interface ResourceDefinition {
     id: string;
     definition: ResourceDef<any>;
     label?: string;
+    description?: string;
     project?: (value: any) => unknown;
     stateId?: string;
     /** Нужен для различения отсутствия и зарегистрированного undefined. */
@@ -41,6 +49,7 @@ export interface EventDefinition {
     id: string;
     definition: EventDef<any>;
     label?: string;
+    description?: string;
     project?: (value: any) => unknown;
 }
 export interface SystemDefinition {
@@ -50,10 +59,12 @@ export interface SystemDefinition {
     group?: string;
     order?: number;
     sequence?: number;
+    description?: string;
 }
 export interface WorldDefinition {
     world: World;
     label: string;
+    description?: string;
     descriptors?: readonly Definition<EntityTypeDef>[];
     states?: readonly StateDefinition[];
     resources?: readonly ResourceDefinition[];
@@ -81,6 +92,8 @@ export class Registry {
     readonly resources = new Map<string, ResourceDefinition>();
     readonly events = new Map<string, EventDefinition>();
     readonly systems = new Map<string, SystemInfo>();
+    /** Системы, для которых приложение использует явную инструментированную обёртку. */
+    readonly manuallyInstrumented = new Set<string>();
     readonly byDescriptor = new Map<symbol, string>();
     readonly byEvent = new Map<symbol, EventDefinition>();
     readonly byState = new Map<symbol, StateDefinition>();
@@ -92,35 +105,52 @@ export class Registry {
         readonly id: string,
         readonly config: WorldDefinition,
     ) {
+        this.merge(config);
+    }
+    /** Adds newly discovered public definitions without losing observations. */
+    merge(config: WorldDefinition): void {
         const insert = <T extends { id: string }>(map: Map<string, T>, value: T) => {
             if (!value.id || value.id.length > 128 || map.has(value.id))
                 throw new Error('Duplicate or invalid debug ID: ' + value.id);
             map.set(value.id, value);
         };
         for (const d of config.descriptors ?? []) {
+            if (this.byDescriptor.get(d.definition.key) === d.id) continue;
             if (this.byDescriptor.has(d.definition.key)) throw new Error('Duplicate descriptor');
             insert(this.descriptors, d);
             this.byDescriptor.set(d.definition.key, d.id);
         }
         for (const d of config.states ?? []) {
+            if (this.byState.get(d.definition.key)?.id === d.id) continue;
             insert(this.states, d);
             this.byState.set(d.definition.key, d);
         }
-        for (const d of config.resources ?? []) insert(this.resources, d);
+        for (const d of config.resources ?? []) {
+            const previous = this.resources.get(d.id);
+            if (previous?.definition.key === d.definition.key) {
+                if (d.stateId) previous.stateId = d.stateId;
+                continue;
+            }
+            insert(this.resources, { ...d });
+        }
         for (const d of config.events ?? []) {
+            if (this.byEvent.get(d.definition.key)?.id === d.id) continue;
             insert(this.events, d);
             this.byEvent.set(d.definition.key, d);
         }
-        for (const d of config.systems ?? [])
+        for (const d of config.systems ?? []) {
+            if (this.systems.has(d.id)) continue;
             insert(this.systems, {
                 id: d.id,
-                label: (d.label ?? d.id).slice(0, 512),
-                ...(d.phase ? { phase: d.phase.slice(0, 128) } : {}),
-                ...(d.group ? { group: d.group.slice(0, 128) } : {}),
+                label: clipText(d.label, 512) ?? d.id,
+                ...(d.phase ? { phase: clipText(d.phase, 128) } : {}),
+                ...(d.group ? { group: clipText(d.group, 128) } : {}),
                 ...(Number.isSafeInteger(d.order) ? { order: d.order! } : {}),
                 ...(Number.isSafeInteger(d.sequence) ? { sequence: d.sequence! } : {}),
+                ...(clipText(d.description, 2048) ? { description: clipText(d.description, 2048)! } : {}),
                 calls: 0,
             });
+        }
     }
     sample(id: string, ms: number): void {
         let values = this.samples.get(id);
@@ -163,10 +193,12 @@ export class Registry {
         const numeric = def.kind === 'component' ? (def as ComponentDef<any>).numeric : undefined;
         return {
             id: d.id,
-            label: (d.label ?? def.name ?? 'Unnamed ' + def.kind + ' #' + d.id).slice(0, 512),
+            label: clipText(d.label, 512) ?? clipText(def.name, 512) ?? 'Unnamed ' + def.kind + ' #' + d.id,
             kind: numeric ? 'numeric' : def.kind,
+            ...(clipText(d.description ?? ('description' in def ? def.description : undefined), 2048)
+                ? { description: clipText(d.description ?? ('description' in def ? def.description : undefined), 2048)! } : {}),
             ...(d.key ? { key: d.key } : {}),
-            ...(def.stableId ? { stableId: def.stableId } : {}),
+            ...(typeof def.stableId === 'string' ? { stableId: def.stableId.slice(0, 512) } : {}),
             ...(def.kind === 'relation'
                 ? {
                       relation: {
@@ -199,8 +231,10 @@ export class Registry {
         const present = d.present?.() ?? this.world.tryGetResource(d.definition) !== undefined;
         return {
             id: d.id,
-            label: (d.label ?? d.definition.name ?? d.id).slice(0, 512),
+            label: clipText(d.label, 512) ?? clipText(d.definition.name, 512) ?? d.id,
             present,
+            ...(clipText(d.description ?? ('description' in d.definition ? d.definition.description : undefined), 2048)
+                ? { description: clipText(d.description ?? ('description' in d.definition ? d.definition.description : undefined), 2048)! } : {}),
             ...(d.stateId ? { stateId: d.stateId } : {}),
         };
     }
@@ -209,8 +243,11 @@ export class Registry {
         const sections = d.definition.options.sections as Record<string, number> | undefined;
         return {
             id: d.id,
-            label: (d.label ?? d.definition.name ?? d.id).slice(0, 512),
+            label: clipText(d.label, 512) ?? clipText(d.definition.name, 512) ?? d.id,
             present: !!h,
+            ...(clipText(d.description ?? ('description' in d.definition ? d.definition.description : undefined), 2048)
+                ? { description: clipText(d.description ?? ('description' in d.definition ? d.definition.description : undefined), 2048)! } : {}),
+
             ...(h ? { version: h.debugVersion, dirty: h.debugDirtyMask >>> 0 } : {}),
             sections: sections
                 ? Object.entries(sections).map(([name, mask]) => ({ name, mask: mask >>> 0 }))
