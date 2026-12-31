@@ -4,6 +4,6 @@
     "private": true,
     "type": "module",
     "dependencies": {
-        "@forge-ecs/devtools": "0.1.0"
+        "@forge-ecs/devtools": "0.1.1"
     }
 }
