@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.1.3
+
+- Add the Scene inspector and opt-in PixiJS 2D/3D and batch inspection through `@forge-ecs/devtools-pixi` 0.1.0.
+- Add renderer picking, selection, highlighting, explicit focus and entity navigation with scoped sessions and cleanup.
+- Present metadata, transforms and captured values as readable fields. Improve nested inspectors, compact lists and toolbar alignment.
+- Add draggable tab scrolling with overflow indicators, keyboard navigation and stable expanded sections during refresh.
+
+## 0.1.2
+
+- Add responsive split panes, searchable descriptor filters, stable foldouts and localized installation guides.
+- Improve entity and catalog navigation, pagination and panel accessibility.
+
 ## 0.1.1
 
 - Replace the green dashboard theme with compact Chrome DevTools-style light and dark surfaces, toolbars, tabs, tables, property trees and selection states.

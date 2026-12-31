@@ -28,7 +28,7 @@ In your application's root, install the adapter from npm:
 npm install --save-dev @forge-ecs/devtools
 ```
 
-Use `@forge-ecs/core` 0.5.2 or newer for the full feature set.
+Use `@forge-ecs/core` 0.5.3 or newer for the full feature set.
 
 Add the following to the module that creates your existing `world`:
 

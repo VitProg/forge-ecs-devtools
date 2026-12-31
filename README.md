@@ -18,7 +18,7 @@ Install the adapter from npm in your application's root:
 npm install --save-dev @forge-ecs/devtools
 ```
 
-Follow the complete installation and usage guide in [English](docs/guide.md), [Русский](docs/guide.ru.md) or [Español](docs/guide.es.md), then register your worlds behind a development guard. Distribution through GitHub is free. The adapter is available on [npm](https://www.npmjs.com/package/@forge-ecs/devtools); no Chrome Web Store installation is needed. Use `@forge-ecs/core` 0.5.2 or newer for the full feature set.
+Follow the complete installation and usage guide in [English](docs/guide.md), [Русский](docs/guide.ru.md) or [Español](docs/guide.es.md), then register your worlds behind a development guard. Distribution through GitHub is free. The adapter is available on [npm](https://www.npmjs.com/package/@forge-ecs/devtools); no Chrome Web Store installation is needed. Use `@forge-ecs/core` 0.5.3 or newer for the full feature set.
 
 ![Entities and an expanded inspector in the dark theme](docs/images/entities-dark.png)
 

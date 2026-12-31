@@ -15,7 +15,7 @@
 npm install --save-dev @forge-ecs/devtools
 ```
 
-Адаптер доступен в [npm](https://www.npmjs.com/package/@forge-ecs/devtools). Для полного набора возможностей используйте `@forge-ecs/core` версии 0.5.2 или новее.
+Адаптер доступен в [npm](https://www.npmjs.com/package/@forge-ecs/devtools). Для полного набора возможностей используйте `@forge-ecs/core` версии 0.5.3 или новее.
 
 5. Подключите мир по [инструкции интеграции](core-integration.md) и запустите приложение в режиме разработки. Откройте DevTools страницы клавишей F12 или Ctrl+Shift+I (на macOS Cmd+Option+I). Выберите вкладку **ForgeECS** в меню вкладок DevTools, если она скрыта за кнопкой ».
 6. Выберите мир в верхней строке. В **Frame** оставьте **Main frame**, в **Auto** задайте интервал или выберите **Off** и обновляйте вручную. Если DevTools были открыты при установке, закройте и снова откройте их. При отсутствии bridge проверьте development guard и перезагрузите страницу.
