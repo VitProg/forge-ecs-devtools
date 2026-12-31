@@ -67,12 +67,13 @@ export async function mountPanel(options: PanelOptions = {}) {
         main = el('main', 'content'),
         footer = el('footer', 'statusbar');
     const logo = el('div', 'brand');
-    add(
-        logo,
-        el('span', 'brand-mark', 'F'),
-        el('strong', '', 'ForgeECS'),
-        el('span', 'brand-label', 'DevTools'),
-    );
+    const darkLogo = el('img', 'brand-mark brand-logo-dark');
+    darkLogo.src = './forge.svg';
+    darkLogo.alt = '';
+    const lightLogo = el('img', 'brand-mark brand-logo-light');
+    lightLogo.src = './forge-light.svg';
+    lightLogo.alt = '';
+    add(logo, darkLogo, lightLogo, el('strong', '', 'ForgeECS'), el('span', 'brand-label', 'DevTools'));
     const controls = el('div', 'global-controls');
     add(top, logo, controls);
     nav.setAttribute('role', 'tablist');
