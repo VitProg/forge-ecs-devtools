@@ -2,6 +2,8 @@
 
 Opt-in development adapter for [ForgeECS DevTools](https://github.com/VitProg/forge-ecs-devtools).
 
+Install the matching adapter `.tgz` from [GitHub Releases](https://github.com/VitProg/forge-ecs-devtools/releases) as a development dependency. Complete setup and screenshots: [English](https://github.com/VitProg/forge-ecs-devtools/blob/main/docs/guide.md), [Русский](https://github.com/VitProg/forge-ecs-devtools/blob/main/docs/guide.ru.md), [Español](https://github.com/VitProg/forge-ecs-devtools/blob/main/docs/guide.es.md). The extension uses free unpacked installation; npm and Chrome Web Store publication are not required.
+
 ```ts
 if (import.meta.env.DEV && !import.meta.env.SSR) {
     const { attachDevtools } = await import('@forge-ecs/devtools');

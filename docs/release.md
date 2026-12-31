@@ -1,57 +1,38 @@
 # Release procedure
 
-## Release status
+## Distribution
 
-- Core 0.5.1: [PR #1](https://github.com/VitProg/forge-ecs/pull/1) merged, full CI passed and [GitHub release](https://github.com/VitProg/forge-ecs/releases/tag/v0.5.1) published with the core tarball. The npm trusted-publishing attempt was rejected with registry E404; registry publication still requires account access/configuration.
-- DevTools 0.1.1: compact Chrome DevTools-style theme refresh, packaged as an extension ZIP and adapter tarball. The build passed 43 tests, native theme lifecycle checks and production isolation. See [GitHub Releases](https://github.com/VitProg/forge-ecs-devtools/releases) for downloadable artifacts; 0.1.0 is retained as the initial release.
-- npm adapter publication: pending authentication for the first publication; local `npm whoami` returned 401.
-- Chrome Web Store: not submitted. Icons, [dark](store-assets/entities-dark-1280x800.png)/[light](store-assets/entities-light-1280x800.png) UI preview screenshots, privacy policy and listing copy are prepared. Google requires reauthentication before upload and submission.
-- Website: the [English](https://vitprog.github.io/forge-ecs/devtools), [Russian](https://vitprog.github.io/forge-ecs/ru/devtools) and [Spanish](https://vitprog.github.io/forge-ecs/es/devtools) guides were deployed through the existing GitHub Pages workflow. The separate VPS build is prepared by that workflow; it does not deploy to the custom-domain VPS.
+ForgeECS DevTools is distributed free through [GitHub Releases](https://github.com/VitProg/forge-ecs-devtools/releases). Install the Chrome extension with **Load unpacked** and the adapter from the matching `.tgz`. Neither npm authentication nor a paid Chrome Web Store publisher account is required.
 
-The initial Chrome smoke test was approved by the user. Source releases, registry publication and store approval are separate states. The attached tarballs can be installed directly while registry access is resolved.
+Release **0.1.2** includes responsive panes, searchable filters, stable foldouts and installation/usage guides in [English](guide.md), [Russian](guide.ru.md) and [Spanish](guide.es.md). The [screenshots](images/README.md) show public Preview fixture data with the official logo. Main-site guides are listed under optional packages: [English](https://forge-ecs.vikbite.eu/devtools), [Russian](https://forge-ecs.vikbite.eu/ru/devtools), [Spanish](https://forge-ecs.vikbite.eu/es/devtools).
 
-## Versions and artifacts
+**Core publication is independent.** The former core 0.5.1 release was removed at the owner's request. Do not recreate it or publish core as part of DevTools releases. Core 0.5.0 supports the labelled fallback. Native features use a source build exposing the required public APIs; CI pins the source revision. Source metadata does not prove registry availability.
 
-The current release is ForgeECS core **0.5.1**, npm adapter **0.1.1**, and Chrome extension **0.1.1**. Verify the actual manifests and the exact source revisions before publishing. The adapter has a peer dependency on core. Full functionality requires the native scan and observer APIs in core 0.5.1.
+## Build and validate
 
-The extension is distributed as an unsigned ZIP for unpacked testing or Chrome Web Store upload. No custom signing key or CRX signing step is configured. Chrome Web Store distribution is managed by the store.
-
-## Build and verify
-
-Use Node 24 and the committed lockfile. Build and test the core checkout first using its documented package manager commands. From this repository's root
+Use Node 24 and the committed lockfile. Build the matching core checkout first, then run in this repository:
 
 ```sh
-npm ci
+npm ci --ignore-scripts
 npm run use:core -- /path/to/forge-ecs
 npm run check
-npm run report
 npm run package:extension
 ```
 
-The check includes type checking, builds, tests, production exclusion and packed-consumer verification. The local core helper links the checkout without updating the lockfile. Ensure its manifest reports 0.5.1. Review `reports/` and inspect the artifacts in `dist/tarballs/` and `dist/forge-ecs-devtools-chrome.zip`. Rebuild after any change. Do not publish from an unverified working tree.
+The check runs type checks, builds, runtime/DOM tests, Vite/esbuild/webpack production-exclusion checks and a fresh packed consumer. Load `dist/chrome` unpacked for the Chrome walkthrough. Confirm matching manifest/package versions and review the release artifacts.
 
-Load `dist/chrome` as an unpacked extension in Chrome's extensions page with Developer mode enabled. Run the development fixture, open DevTools and verify the ForgeECS panel, selection, refresh, capture and settings. See [the Chrome guide](chrome-guide.md). Inspect the ZIP to ensure `manifest.json`, HTML, assets and PNG icons are at the correct paths. The ZIP is intended for store upload, while the directory is used for unpacked loading.
+## GitHub release
 
-## npm and source releases
+1. Update DevTools workspace/package/fixture versions, extension manifest and lockfile together. Do not change core versions.
+2. Verify guides, localized links, screenshots, source revision and clean working tree.
+3. Tag the tested DevTools commit and publish a GitHub Release with `dist/forge-ecs-devtools-chrome.zip` and **only** `dist/tarballs/forge-ecs-devtools-<version>.tgz`.
+4. Do not upload a core tarball produced by local consumer checks. Explain core capabilities and reference the full installation guides.
+5. Verify public downloads, archive paths and checksums. Unpacked users update manually and press **Reload** in Chrome before reopening DevTools.
 
-Verify npm ownership and authentication with `npm whoami`. Confirm that the version is available and that the published package contents match the tested tarball. Publish core 0.5.1 from the verified core checkout first, then adapter 0.1.0 from its verified tarball. Use the core repository’s configured trusted-publishing workflow where available. A first adapter publication may require an authenticated npm account with permission for the scope. For example, after a dry run
+The ZIP root contains `manifest.json`, HTML, assets and icons. GitHub's generated source-code archives are not installable extension packages. No CRX signing step is needed.
 
-```sh
-npm publish ./dist/tarballs/forge-ecs-devtools-0.1.1.tgz --access public --provenance=false --dry-run
-npm publish ./dist/tarballs/forge-ecs-devtools-0.1.1.tgz --access public --provenance=false
-```
+## Optional future channels
 
-These commands publish externally only when explicitly run by an authorized publisher. Use the organization's configured authentication and 2FA or trusted publishing. Provenance requires a supported CI configuration and is not asserted for a local publish. See [npm publishing](https://docs.npmjs.com/cli/v11/commands/npm-publish/) and [provenance](https://docs.npmjs.com/generating-provenance-statements/).
+The adapter has not been published to npm. A future registry release requires an authenticated publisher with scope permission and the appropriate 2FA/trusted-publishing setup. Do not infer publication from a local tarball test.
 
-Tag the verified source revisions and create GitHub releases with the matching artifacts according to repository ownership and release policy. Publish the privacy policy at a stable HTTPS address before submitting to the store.
-
-## Chrome Web Store
-
-1. Sign in to the [Developer Dashboard](https://chrome.google.com/webstore/devconsole/). Register the publisher and complete any required verification and registration payment.
-2. Add a new item and upload `dist/forge-ecs-devtools-chrome.zip`. For an update, increment the manifest version and upload the new package to the existing item.
-3. Enter the [listing copy](store-listing.md), real screenshots and store icon. Provide the public privacy policy URL, single purpose, permission justification and data-use disclosures. Set distribution preferences and review visibility.
-4. Provide reproducible test instructions and submit for review. Review results and publish when approved according to the selected distribution settings.
-
-The store requires a real screenshot and a public policy URL. Publisher login, any fee, review and publication require the account owner's actions. No store approval or publication is implied by a successful local build.
-
-See [Chrome publishing](https://developer.chrome.com/docs/webstore/publish) and [registration](https://developer.chrome.com/docs/webstore/register).
+Chrome Web Store is not part of this release. Its publisher registration, fee and review can be considered separately later. [Listing copy](store-listing.md) and the [privacy policy](privacy.md) remain available for that future process.

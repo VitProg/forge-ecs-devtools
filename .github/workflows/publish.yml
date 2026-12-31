@@ -1,8 +1,8 @@
 name: Publish adapter to npm
 
+# GitHub ZIP/tarball releases do not automatically publish to npm.
+# Select the tested version tag when starting this optional workflow manually.
 on:
-    release:
-        types: [published]
     workflow_dispatch:
 
 permissions:

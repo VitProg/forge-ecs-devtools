@@ -1,27 +1,30 @@
 # ForgeECS DevTools
 
-[Русский](README.ru.md)
+[Русский](README.ru.md) · [Español](README.es.md)
 
 Chrome DevTools extension and an optional development integration package for [ForgeECS](https://github.com/VitProg/forge-ecs).
 
-**Version: 0.1.1.** The panel uses compact Chrome DevTools-style light/dark themes and follows the host DevTools theme in `system` mode. Dropdowns remain stable during automatic refresh. The adapter, eight panel screens, diagnostics, fixtures and packaging pass automated validation. npm and Chrome Web Store publication status is tracked in [the release guide](docs/release.md).
+**Version: 0.1.2.** Compact light/dark Chrome DevTools themes, responsive list/inspector panes, stable dropdowns and foldouts, and searchable component/tag/relation filters. The adapter, panel, diagnostics and production isolation pass automated validation.
 
 ## Release installation
 
-Download the extension ZIP and adapter tarball from [GitHub Releases](https://github.com/VitProg/forge-ecs-devtools/releases/tag/v0.1.1). Extract the ZIP, enable Developer mode at `chrome://extensions` and load the extracted directory unpacked.
+Download `forge-ecs-devtools-chrome.zip` and the matching adapter tarball from [GitHub Releases](https://github.com/VitProg/forge-ecs-devtools/releases). Extract the extension ZIP into a permanent folder, enable **Developer mode** at `chrome://extensions`, click **Load unpacked** and select the directory directly containing `manifest.json`.
 
-Use core 0.5.1 or later for native scans and exact event/state diagnostics. While npm publication awaits authorization, download the core tarball from [its release](https://github.com/VitProg/forge-ecs/releases/tag/v0.5.1) and install both downloaded packages directly:
+Install the downloaded adapter from your application's root; substitute its actual path:
 
 ```sh
-npm install ./forge-ecs-core-0.5.1.tgz
-npm install --save-dev ./forge-ecs-devtools-0.1.1.tgz
+npm install --save-dev ./forge-ecs-devtools-0.1.2.tgz
 ```
 
-Then follow [core integration](docs/core-integration.md) to register worlds behind a development guard. The Chrome Web Store listing is not yet published.
+Follow the complete installation and usage guide in [English](docs/guide.md), [Русский](docs/guide.ru.md) or [Español](docs/guide.es.md), then register your worlds behind a development guard. Distribution through GitHub is free. The adapter is not yet published to npm; no Chrome Web Store installation is needed. Keep your project's core version: 0.5.0 supports the labelled fallback; native diagnostics require a core build exposing the optional public APIs. Core publication is independent.
+
+![Entities and an expanded inspector in the dark theme](docs/images/entities-dark.png)
+
+Screenshots use the panel's labelled Preview fixture with public example data.
 
 ## Build and try
 
-Use Node 24 and npm. For source development, build core 0.5.1 or later in a sibling `forge-ecs` checkout first. CI pins the matching core source. The adapter's legacy public-interface fallback has fewer capabilities.
+Use Node 24 and npm. For source development, build the matching core source in a sibling `forge-ecs` checkout first; CI pins its exact revision. The adapter's legacy public-interface fallback has fewer capabilities.
 
 ```sh
 npm ci --ignore-scripts
@@ -51,7 +54,7 @@ Inspection covers explicitly registered definitions. It is read-only. Missing me
 Setup and reference:
 
 - [Core integration](docs/core-integration.md) and [adapter contract](packages/devtools/CONTRACT.md).
-- [Chrome panel guide](docs/chrome-guide.md).
+- Complete guides: [English](docs/guide.md), [Русский](docs/guide.ru.md), [Español](docs/guide.es.md).
 - [Verification, manual review and limits](docs/verification.md).
 - [Measured Node workload and methodology](docs/performance.md).
 - [Task status and acceptance matrix](docs/implementation-status.md).

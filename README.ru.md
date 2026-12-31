@@ -1,27 +1,39 @@
 # ForgeECS DevTools
 
-[English](README.md)
+[English](README.md) · [Español](README.es.md)
 
-Chrome DevTools extension and an optional development integration package for [ForgeECS](https://github.com/VitProg/forge-ecs).
+Расширение Chrome и дополнительный development-адаптер для [ForgeECS](https://github.com/VitProg/forge-ecs). Панель показывает явно зарегистрированные миры, сущности, запросы и диагностические журналы.
 
-**Версия: 0.1.1.** Компактное нейтральное оформление в стиле Chrome DevTools, светлая/тёмная темы и следование теме DevTools в режиме `system`. Селекты сохраняются при автообновлении. Адаптер, восемь экранов, диагностика, fixtures и упаковка проходят автоматические проверки. Состояние npm/Chrome Web Store публикаций — в [инструкции выпуска](docs/release.md).
+## Установка
 
-## Установка релиза
-
-ZIP расширения и tarball адаптера доступны через [GitHub Releases](https://github.com/VitProg/forge-ecs-devtools/releases/tag/v0.1.1). Распакуйте ZIP и загрузите папку через `chrome://extensions` → Developer mode → Load unpacked.
-
-Для native scans и точных event/state diagnostics нужен core 0.5.1+. Пока npm-публикация ожидает авторизации, скачайте core tarball из [его релиза](https://github.com/VitProg/forge-ecs/releases/tag/v0.5.1) и установите оба пакета напрямую:
+1. Скачайте ZIP расширения и .tgz адаптера из одного [GitHub Release](https://github.com/VitProg/forge-ecs-devtools/releases). Скачайте `forge-ecs-devtools-chrome.zip`, а не автоматически созданный Source code ZIP. Распакуйте его в постоянную папку.
+2. Откройте `chrome://extensions`, включите **Developer mode**, нажмите **Load unpacked** и выберите папку, непосредственно содержащую `manifest.json`.
+3. В проекте приложения установите скачанный адаптер, указав фактический путь к файлу.
 
 ```sh
-npm install ./forge-ecs-core-0.5.1.tgz
-npm install --save-dev ./forge-ecs-devtools-0.1.1.tgz
+npm install --save-dev ./forge-ecs-devtools-0.1.2.tgz
 ```
 
-Далее подключите миры по [инструкции](docs/core-integration.md), обязательно внутри development guard. В Chrome Web Store расширение ещё не опубликовано.
+4. Подключите мир внутри development guard по [инструкции интеграции](docs/core-integration.md). Откройте DevTools страницы и вкладку **ForgeECS**.
 
-## Сборка и запуск
+Адаптер пока не опубликован в npm. Распространение расширения ведётся через GitHub Releases без Chrome Web Store. Core 0.5.0 поддерживает legacy fallback. Native scans и наблюдение dispatch доступны при использовании сборки core с соответствующими публичными API. Используйте ZIP и .tgz из одного релиза.
 
-Нужны Node 24 и npm. Для разработки из исходников соберите core 0.5.1+ в соседнем каталоге `forge-ecs`. CI закрепляет соответствующий source commit. Legacy fallback старого core предоставляет меньше возможностей.
+## Руководства
+
+- [Полное руководство на русском](docs/guide.ru.md)
+- [English guide](docs/guide.md) и [Guía en español](docs/guide.es.md)
+- [Подключение core](docs/core-integration.md) и [контракт адаптера](packages/devtools/CONTRACT.md)
+- [Панель Chrome](docs/chrome-guide.md)
+- [Проверки и ограничения](docs/verification.md), [производительность](docs/performance.md), [статус задач](docs/implementation-status.md)
+- [Инструкция выпуска](docs/release.md)
+
+Скриншот показывает панель на демонстрационных данных Preview fixture.
+
+![Entities в тёмной теме, Preview fixture](docs/images/entities-dark.png)
+
+## Разработка
+
+Нужны Node 24 и npm. Для native возможностей соберите соответствующую версию исходников core в соседнем каталоге.
 
 ```sh
 npm ci --ignore-scripts
@@ -31,34 +43,14 @@ npm run package:extension
 npm run dev
 ```
 
-Откройте адрес fixture из терминала (обычно `http://localhost:5173`). В `chrome://extensions` включите Developer mode, выберите Load unpacked → `dist/chrome`, затем вкладку ForgeECS в DevTools страницы. В fixture есть два мира и реальные данные. `npm run preview:panel` показывает отдельно помеченный offline preview.
+Откройте адрес fixture из терминала. Загрузите `dist/chrome` через **Load unpacked** и откройте ForgeECS в DevTools страницы. `npm run preview:panel` запускает отдельный демонстрационный preview. Архив расширения находится в `dist/forge-ecs-devtools-chrome.zip`, локальные пакеты — в `dist/tarballs`.
 
-Архив расширения: `dist/forge-ecs-devtools-chrome.zip`; локальные tarballs: `dist/tarballs`. `npm run check:pack` проверяет новую установку из tarballs. Сборка и тесты ничего не публикуют.
+`npm run check` проверяет типы, сборки, runtime/DOM, production isolation и установку из tarballs. `npm run report` записывает измерения Node. Автоматические тесты дополняют ручную проверку Chrome, визуального поведения, frame-time и heap. Команды сборки ничего не публикуют.
 
-## Реализовано
+## Документация проекта
 
-- Worlds / Stats, Entities с фильтрами, колонками, pin и историей выбора.
-- Numeric, Multi, связи и ограниченный граф.
-- Логические/relation Queries, incremental count, presets и remap типов.
-- Resources, State Explorer, observed differences, State Change Log.
-- Events channels/history и профилирование синхронных Systems с явным включением записи.
-- Настройки, темы, reconnect и выбор известного уникального direct frame.
+- [План реализации: 38 задач](docs/chrome-devtools-implementation-plan.ru.md)
+- [Технические чеклисты](docs/chrome-devtools-work-checklists.ru.md)
+- [Спецификация интерфейса](docs/chrome-devtools.ru.md)
 
-Показываются явно зарегистрированные типы. Инспекция read-only. Отсутствующие данные, недоступная native history и неполные выборки обозначены явно.
-
-## Документы
-
-- [Полный план: 38 задач](docs/chrome-devtools-implementation-plan.ru.md).
-- [Подробные технические чеклисты](docs/chrome-devtools-work-checklists.ru.md) — подэтапы задач, не отдельные назначения.
-- [Техническое задание и описание интерфейсов](docs/chrome-devtools.ru.md).
-- [Подключение core](docs/core-integration.md), [контракт адаптера](packages/devtools/CONTRACT.md), [панель Chrome](docs/chrome-guide.md).
-- [Проверки и ограничения](docs/verification.md), [состояние задач и приёмки](docs/implementation-status.md).
-- UI-сценарии референсов описаны текстом в ТЗ. Исходные игровые скриншоты не публикуются.
-
-## Направление
-
-Внешний npm adapter `@forge-ecs/devtools` явно регистрирует миры, типы, state/resources и необходимые readers/projectors. Chrome extension читает ограниченные snapshots через версионированный протокол.
-
-Development-интеграция подключается внутри compile-time guard, а при teardown/HMR отключается. `npm run check:production` проверяет Vite/esbuild/webpack, module graphs и все JS/map chunks с negative controls. Публичные core observers не зависят от DevTools, но имеют небольшую общую стоимость кода/проверок: абсолютный ноль overhead не обещается.
-
-`npm run check` выполняет typecheck, сборки, runtime/DOM integration tests, production matrix и packed-consumer validation. `npm run report` записывает Node-измерения в `reports`. По актуальному запросу пользователя Chrome проверяется после реализации; визуальная проверка, frame-time и heap-retainers не выдаются за завершённые DOM-тестами.
+Адаптер загружается динамически внутри compile-time development guard и освобождается при teardown/HMR. Инспекция доступна только для зарегистрированных данных. Публичные observers core имеют небольшую общую стоимость кода и проверок. Проверка production охватывает граф модулей и все выходные JS/map chunks.

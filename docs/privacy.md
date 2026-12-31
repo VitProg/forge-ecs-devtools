@@ -12,6 +12,6 @@ The extension stores interface preferences, known frame URLs entered by the user
 
 The extension has no backend, analytics, advertising, or telemetry. It does not send inspected data to a remote service. Copy and query export actions initiated by the user can place selected data on the clipboard. The user controls any subsequent sharing of that material.
 
-Recording is opt-in and expires unless renewed while the panel is active. Closing the panel or stopping recording prevents further capture after the lease expires. Reset preferences in Settings, remove saved presets in Queries, or remove the extension to delete its local storage. Application-owned diagnostic buffers are released when the adapter is disposed or the page is closed.
+Recording is opt-in and expires after a 30-second lease. The panel does not renew automatically; the user can press Start recording or Start profiling again to renew or restart capture. Reading history or leaving the panel open does not extend the lease. Stop ends capture owned by that panel. After closing the panel, capture ends within the remaining lease. Reset preferences in Settings, remove saved presets in Queries, or remove the extension to delete its local storage. Application-owned diagnostic buffers are released when the adapter is disposed or the page is closed.
 
 For privacy questions, use the project's issue tracker at https://github.com/VitProg/forge-ecs-devtools/issues.

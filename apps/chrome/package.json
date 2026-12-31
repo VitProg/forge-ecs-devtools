@@ -1,9 +1,9 @@
 {
     "name": "@forge-ecs/chrome-devtools",
-    "version": "0.1.1",
+    "version": "0.1.2",
     "private": true,
     "type": "module",
     "dependencies": {
-        "@forge-ecs/devtools": "0.1.1"
+        "@forge-ecs/devtools": "0.1.2"
     }
 }

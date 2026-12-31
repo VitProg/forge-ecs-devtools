@@ -56,7 +56,7 @@ The panel renders at most a bounded loaded page, rather than an unbounded DOM li
 - At panel widths of 620px and above, lists and inspectors share a full-height split view with independent scrolling and a resizable divider. Narrow panels switch between list and details; polling preserves Back to list.
 - Entity/component and value foldouts start expanded. Manual expansion state survives polling for the same selection and resets for another entity or world lifetime.
 - Query and entity filters show selected conditions plus searchable Add component, Add tag and Add relation pickers. Results exclude selected types and are capped at 50 visible options, with a prompt to refine large matches.
-- Automated evidence: descriptor-picker tests exercise 600 types, category scopes, search, Escape, focus and unresolved selections; integration tests cover changing snapshots and foldouts. `npm run check` passes 47 tests, production isolation and fresh packed-consumer checks. The extension ZIP builds successfully. Final visual review after the machine restart remains pending because Chrome remote debugging is unavailable.
+- Automated evidence: descriptor-picker tests exercise 600 types, category scopes, search, Escape, focus and unresolved selections; integration tests cover changing snapshots and foldouts. `npm run check` passes 47 tests, production isolation and fresh packed-consumer checks. The extension ZIP builds successfully. Chrome preview review and four unmodified 1280×800 documentation screenshots were completed for 0.1.2; this does not replace extension-host or performance acceptance.
 
 ## Reproduce
 
