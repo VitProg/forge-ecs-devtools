@@ -1,10 +1,10 @@
 # Política de privacidad de ForgeECS DevTools
 
-ForgeECS DevTools es una herramienta de desarrollo para el navegador que permite inspeccionar aplicaciones ForgeECS. Cuando el desarrollador abre el panel, lee los datos de diagnóstico expuestos por el adaptador de desarrollo registrado explícitamente en la página inspeccionada.
+ForgeECS DevTools es una herramienta de desarrollo para el navegador que permite inspeccionar aplicaciones ForgeECS. La aplicación conecta explícitamente un adaptador a un mundo ECS. Por defecto, el adaptador descubre automáticamente los tipos registrados en Core y expone datos de diagnóstico en la página inspeccionada. La extensión lee estos datos al inspeccionar la página.
 
 ## Datos tratados
 
-Los datos inspeccionados pueden incluir identificadores de mundos y entidades, valores de componentes, recursos y estados, contenido de eventos y diagnósticos de sistemas. Su contenido depende de lo que registre el desarrollador y puede incluir información de la aplicación. La extensión utiliza estos datos para mostrar resultados y capturar diagnósticos localmente cuando el desarrollador activa la grabación.
+Los datos inspeccionados pueden incluir identificadores de mundos y entidades, valores de componentes, recursos y estados, contenido de eventos y diagnósticos de sistemas. Su contenido depende de los tipos registrados en el mundo ECS, sus valores y las funciones de diagnóstico activadas, y puede incluir información de la aplicación. La extensión utiliza estos datos para mostrar resultados y capturar diagnósticos localmente cuando el desarrollador activa la grabación.
 
 La extensión almacena las preferencias de interfaz, las URL de frames conocidos introducidas por el usuario y los presets de consultas en el almacenamiento local de extensiones de Chrome. Estos ajustes permanecen en el dispositivo hasta que se eliminan o restablecen. Los presets pueden contener identificadores y filtros de consultas. Los resultados y el historial de captura se mantienen durante la sesión de inspección activa. El adaptador puede conservar sus búferes de diagnóstico limitados en la memoria de la aplicación inspeccionada mientras está conectado.
 

@@ -1,10 +1,10 @@
 # ForgeECS DevTools Privacy Policy
 
-ForgeECS DevTools is a browser developer tool for inspecting ForgeECS applications. It reads diagnostic data exposed by the application's explicitly registered development adapter in the inspected page when the developer opens the panel.
+ForgeECS DevTools is a browser developer tool for inspecting ForgeECS applications. The application explicitly connects an adapter to an ECS world. By default, the adapter automatically discovers types registered in Core and exposes diagnostic data on the inspected page. The extension reads this data when the page is inspected.
 
 ## Data handled
 
-The inspected data may include world and entity identifiers, component values, resource and state values, event payloads, and system diagnostics. The contents depend on what the application developer registers and may include information from that application. The extension uses this data to display inspection results and locally capture diagnostics when the developer enables recording.
+The inspected data may include world and entity identifiers, component values, resource and state values, event payloads, and system diagnostics. The contents depend on the types registered in the ECS world, their values, and the enabled diagnostic features, and may include information from the application. The extension uses this data to display inspection results and locally capture diagnostics when the developer enables recording.
 
 The extension stores interface preferences, known frame URLs entered by the user, and saved query presets in Chrome's local extension storage. These settings remain on the device until removed or reset. Presets can contain identifiers and query filters. Inspection results and capture history are held for the active inspection session. The adapter may retain its bounded diagnostic buffers in the inspected application's memory while connected.
 
