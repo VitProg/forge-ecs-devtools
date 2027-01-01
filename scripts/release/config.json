@@ -17,7 +17,9 @@
     "mirrors": {
         "devtools": [
             "package.json",
-            "apps/chrome/manifest.json"
+            "apps/chrome/manifest.json",
+            "apps/chrome/package.json",
+            "fixtures/vite-app/package.json"
         ]
     },
     "generated": [
@@ -31,6 +33,20 @@
         "reports/production.json"
     ],
     "checks": [
+        [
+            "npm",
+            "run",
+            "use:core",
+            "--",
+            "./.core"
+        ],
+        [
+            "npm",
+            "run",
+            "use:pixi",
+            "--",
+            "./.core"
+        ],
         [
             "npm",
             "run",

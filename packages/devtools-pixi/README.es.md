@@ -55,3 +55,7 @@ Las capturas muestran el panel junto al canvas de una escena Pixi activa.
 ![Inspección de una instancia 3D batch](images/pixi-batch-scene.png)
 
 ![Transformación y geometría 3D directa](images/pixi-3d-scene.png)
+
+## Resaltado 3D
+
+Al seleccionar una malla o posición de lote compatible se muestra un contorno cian con prueba de profundidad y una capa exterior suave. La geometría que lo tapa puede ocultar el contorno. Los objetivos no compatibles usan un marco en pantalla. Al terminar, el inspector libera sus recursos sin modificar los materiales ni la geometría del juego.

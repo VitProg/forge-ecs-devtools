@@ -14,6 +14,10 @@ Core and rendering integration releases are independent. Neither DevTools workfl
 
 Use Node 24 and the committed lockfile. Build the matching ForgeECS checkout first, including its Pixi packages, then link it locally.
 
+For `release:publish`, put that checkout at `.core` (a local directory link also works).
+The release checks restore these source links after updating the npm lockfile, so
+the core and rendering packages use one matching set of types and runtime instances.
+
 ```sh
 npm ci --ignore-scripts
 npm run use:core -- /path/to/forge-ecs

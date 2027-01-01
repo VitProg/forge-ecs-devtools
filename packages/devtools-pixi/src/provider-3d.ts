@@ -1,6 +1,6 @@
 import type { Entity, World } from '@forge-ecs/core';
-import type { Pixi3DRenderContext, Pixi3DBatchSlotLease } from '@forge-ecs/pixi-3d';
-import type { Geometry3D, Matrix4, Ray } from '@pixi/3d';
+import type { Pixi3DRenderContext, Pixi3DBatchSlotLease, Pixi3DInspectionHighlight } from '@forge-ecs/pixi-3d';
+import type { Container3D, Geometry3D, Matrix4, Ray } from '@pixi/3d';
 import type { Json } from '@forge-ecs/devtools/protocol';
 import type { RendererProvider } from '@forge-ecs/devtools';
 import { createSceneProvider, type SceneAdapter, type SceneIndex, type SceneNode, type ScreenPoint, type ScreenRect } from './common.js';
@@ -59,6 +59,13 @@ export function createPixi3DProvider(world: World, worldId: string, id: string, 
     const canvas = context.renderer?.canvas as HTMLCanvasElement | undefined;
     const picker = new ExactPicker();
 
+    const highlights = new Set<Pixi3DInspectionHighlight>();
+    const childrenOf = (node: Node3): Node3[] => !highlights.size ? node.children :
+        node.children.filter(child => {
+            for (const highlight of highlights)
+                if (highlight.owns(child as unknown as Container3D)) return false;
+            return true;
+        });
     const index = (): SceneIndex => {
         const owners = new Map<SceneNode, Entity>(), slots = new Map<SceneNode, SceneNode[]>();
         context.eachView(world, (entity, value) => {
@@ -124,18 +131,51 @@ export function createPixi3DProvider(world: World, worldId: string, id: string, 
         kind: 'pixi-3d', root, ...(canvas ? { canvas } : {}), ...(context.renderer ? { screenSize: context.renderer.screen } : {}), canFocus: !!context.focusBounds,
         ...(context.renderer?.events?.features ? { pointerFeatures: context.renderer.events.features } : {}),
         active: () => context.active && !root.destroyed && !world.isDisposed,
+        ...(context.createInspectionHighlight ? {
+            createHighlight() {
+                let controller: Pixi3DInspectionHighlight | undefined;
+                let disposed = false, loading = false;
+                return {
+                    update(value: SceneNode) {
+                        if (disposed || !context.active) return false;
+                        if (!controller && !loading) {
+                            loading = true;
+                            void context.createInspectionHighlight!().then(created => {
+                                if (disposed || !context.active) { created.dispose(); return; }
+                                controller = created;
+                                highlights.add(created);
+                            }).catch(() => { /* Keep the screen-space fallback. */ });
+                        }
+                        if (!controller) return false;
+                        const node = asNode(value);
+                        return controller.update(isSlot(node)
+                            ? { kind: 'slot', lease: node }
+                            : { kind: 'node', node: node as unknown as Container3D });
+                    },
+                    dispose() {
+                        disposed = true;
+                        if (controller) {
+                            highlights.delete(controller);
+                            controller.dispose();
+                            controller = undefined;
+                        }
+                    },
+                };
+            },
+        } : {}),
         children(value, idx) {
             const n = asNode(value);
-            return isSlot(n) ? [] : n.children;
+            return isSlot(n) ? [] : childrenOf(n);
         },
         childCount(value, idx) {
             const n = asNode(value);
-            return isSlot(n) ? 0 : n.children.length + (idx.slots.get(n)?.length ?? 0);
+            return isSlot(n) ? 0 : childrenOf(n).length + (idx.slots.get(n)?.length ?? 0);
         },
         childAt(value, idx, offset) {
             const n = asNode(value);
             if (isSlot(n)) return undefined;
-            return offset < n.children.length ? n.children[offset] : idx.slots.get(n)?.[offset - n.children.length];
+            const children = childrenOf(n);
+            return offset < children.length ? children[offset] : idx.slots.get(n)?.[offset - children.length];
         },
         parent: value => parent(asNode(value)),
         index,
@@ -245,7 +285,7 @@ export function createPixi3DProvider(world: World, worldId: string, id: string, 
                             if (stack.length + seen.size >= 50000) throw new Error('Scene exceeds picking limit');
                             stack.push(child);
                         };
-                        for (const child of n.children) push(child);
+                        for (const child of childrenOf(n)) push(child);
                         for (const child of idx.slots.get(n) ?? []) push(child as Node);
                     }
                 }

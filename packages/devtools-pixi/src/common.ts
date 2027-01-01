@@ -10,6 +10,12 @@ export interface SceneIndex {
     owners: Map<SceneNode, Entity>;
     slots: Map<SceneNode, SceneNode[]>;
 }
+/** Session-owned optional GPU highlight. */
+export interface SceneHighlight {
+    update(node: SceneNode): boolean;
+    dispose(): void;
+}
+
 /** Public rendering operations used by the session. No operation runs at idle. */
 export interface SceneAdapter {
     readonly kind: string;
@@ -18,6 +24,7 @@ export interface SceneAdapter {
     readonly canFocus: boolean;
     readonly screenSize?: { width: number; height: number };
     readonly pointerFeatures?: PointerFeatures;
+    createHighlight?(): SceneHighlight;
     active(): boolean;
     children(node: SceneNode, index: SceneIndex): readonly SceneNode[];
     childCount?(node: SceneNode, index: SceneIndex): number;
@@ -56,6 +63,7 @@ export function createSceneProvider(world: World, worldId: string, id: string, a
             let pick: RendererPick = { revision, state: 'waiting' };
             let picking = false, overlay: HTMLCanvasElement | undefined;
             let highlighted: SceneNode | null = null;
+            let highlight: SceneHighlight | undefined;
             let highlightTarget: RendererTarget | null = null;
             const records = new Map<string, { node: SceneNode; owner?: string; generation: number }>();
             let ids = new WeakMap<SceneNode, string>();
@@ -119,10 +127,18 @@ export function createSceneProvider(world: World, worldId: string, id: string, a
             };
             const draw = (node: SceneNode | null) => {
                 const canvas = adapter.canvas;
+                if (!node) {
+                    highlight?.dispose(); highlight = undefined;
+                    overlay?.remove(); overlay = undefined; return;
+                }
                 if (!canvas || typeof document === 'undefined') return;
-                if (!node) { overlay?.remove(); overlay = undefined; return; }
                 const rect = adapter.screenBounds(node);
-                if (!rect) { overlay?.remove(); overlay = undefined; return; }
+                if (!rect) {
+                    highlight?.dispose(); highlight = undefined;
+                    overlay?.remove(); overlay = undefined; return;
+                }
+                if (!highlight && adapter.createHighlight) highlight = adapter.createHighlight();
+                const outlined = highlight?.update(node) ?? false;
                 if (!overlay) {
                     overlay = document.createElement('canvas');
                     Object.assign(overlay.style, { position: 'fixed', pointerEvents: 'none', zIndex: '2147483647' });
@@ -137,7 +153,7 @@ export function createSceneProvider(world: World, worldId: string, id: string, a
                 if (!ctx || !width || !height) return;
                 const sx = box.width / width, sy = box.height / height;
                 ctx.strokeStyle = '#42d8ff'; ctx.lineWidth = 2;
-                ctx.strokeRect(rect.x * sx, rect.y * sy, rect.width * sx, rect.height * sy);
+                if (!outlined) ctx.strokeRect(rect.x * sx, rect.y * sy, rect.width * sx, rect.height * sy);
                 for (const axis of adapter.axes?.(node) ?? []) {
                     ctx.strokeStyle = axis.color;
                     ctx.beginPath(); ctx.moveTo(axis.from.x * sx, axis.from.y * sy);

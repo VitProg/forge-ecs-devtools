@@ -55,3 +55,7 @@ The live Pixi fixture shows the panel beside the canvas.
 ![3D batch instance inspection](images/pixi-batch-scene.png)
 
 ![Direct 3D transform and geometry](images/pixi-3d-scene.png)
+
+## 3D highlighting
+
+Selecting a supported 3D mesh or batch slot shows a depth-tested cyan outline with a soft outer layer. Occluding geometry can hide the outline. Unsupported targets use the screen-space bounds highlight. The inspector releases its outline when highlighting ends and leaves gameplay materials and geometry unchanged.

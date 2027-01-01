@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.4
+
+- Keep entity and query results compact inside narrow panes, with keyboard navigation and full-label tooltips.
+- Add a highlighted, collapsible JSON viewer that preserves expanded paths during refresh.
+- Keep snapshot status steady during automatic refresh; show the capture time in a tooltip.
+- Add depth-aware 3D outlines and soft outer highlighting through the optional Pixi adapter, with bounds highlighting for unsupported targets.
+
 ## 0.1.3
 
 - Add the Scene inspector and opt-in PixiJS 2D/3D and batch inspection through `@forge-ecs/devtools-pixi` 0.1.0.
