@@ -1,3 +1,4 @@
+import { jsonViewer } from '../json-viewer';
 import type {
     EntityHandle,
     RendererNode,
@@ -470,13 +471,7 @@ export class SceneView implements View {
         }
         const rest = Object.keys(details).filter((k) => !used.has(k));
         if (rest.length) content.append(section('Other details', rows(rest), false));
-        const raw = el('div');
-        add(
-            raw,
-            button('Copy JSON', () => copy(jsonText(v.details))),
-            el('pre', 'mono', jsonText(v.details)),
-        );
-        content.append(section('Raw data', raw, false));
+        content.append(section('Raw data', jsonViewer(v.details), false));
         const panel = el('div', 'scene-inspector-content');
         panel.dataset.foldScope = JSON.stringify([t.providerId, t.generation, t.nodeId, t.entity]);
         add(panel,

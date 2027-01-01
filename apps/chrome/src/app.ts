@@ -1,3 +1,4 @@
+import { updateSnapshotStatus } from './status';
 import type {
     Json,
     Operation,
@@ -86,6 +87,11 @@ export async function mountPanel(options: PanelOptions = {}) {
     add(top, logo, controls);
     nav.setAttribute('role', 'tablist');
     nav.setAttribute('aria-label', 'DevTools sections');
+    const connectionStatus = el('span', 'status-pill');
+    const snapshotStatus = el('span', 'muted');
+    const autoStatus = el('span', 'muted');
+    add(footer, connectionStatus, snapshotStatus, autoStatus,
+        preview ? el('span', 'badge', options.fixtureLabel ?? 'Preview fixture') : null);
     add(app, nav, top, main, footer);
     const tabStrip = installTabStrip(nav);
     const chromeTransport = options.request
@@ -353,22 +359,13 @@ export async function mountPanel(options: PanelOptions = {}) {
         }
     }
     function renderStatus() {
-        footer.replaceChildren();
-        add(
-            footer,
-            el(
-                'span',
-                'status-pill ' + (connected ? 'ok' : 'warn'),
-                slow ? 'Slow · snapshot stale' : connected ? 'Connected' : reason,
-            ),
-            el(
-                'span',
-                'muted',
-                lastCapture ? 'Snapshot ' + Math.max(0, Date.now() - lastCapture) + ' ms ago' : 'No snapshot',
-            ),
-            el('span', 'muted', settings.interval ? 'Auto ' + settings.interval + ' ms' : 'Auto refresh off'),
-            preview ? el('span', 'badge', options.fixtureLabel ?? 'Preview fixture') : null,
-        );
+        const statusClass = 'status-pill ' + (connected ? 'ok' : 'warn');
+        const statusText = slow ? 'Slow · snapshot stale' : connected ? 'Connected' : reason;
+        if (connectionStatus.className !== statusClass) connectionStatus.className = statusClass;
+        if (connectionStatus.textContent !== statusText) connectionStatus.textContent = statusText;
+        updateSnapshotStatus(snapshotStatus, lastCapture, settings.interval);
+        const autoText = settings.interval ? 'Auto ' + settings.interval + ' ms' : 'Auto refresh off';
+        if (autoStatus.textContent !== autoText) autoStatus.textContent = autoText;
     }
     function resetScope(clearWorld = true) {
         revision++;
@@ -584,13 +581,11 @@ export async function mountPanel(options: PanelOptions = {}) {
     };
     document.addEventListener('visibilitychange', visibility);
     document.addEventListener('keydown', keydown);
-    const ageTimer = setInterval(renderStatus, 1000);
     return {
         dispose() {
             themeObserver?.dispose();
             scheduler.dispose();
             view?.dispose?.();
-            clearInterval(ageTimer);
             document.removeEventListener('visibilitychange', visibility);
             document.removeEventListener('keydown', keydown);
             if (!options.request) chrome.devtools.network.onNavigated.removeListener(onNavigate);
