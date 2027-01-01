@@ -1,6 +1,7 @@
 import { component, createWorld } from '@forge-ecs/core';
 
-const Name = component(() => ({ value: '' }), { name: 'Frame name', toString: (value: { value: string }) => value.value });
+const nameDisplay = { name: 'Frame name', toString: (value: { value: string }) => value.value };
+const Name = component(() => ({ value: '' }), nameDisplay);
 const world = createWorld();
 world.types.component(Name);
 const label = new URL(location.href).searchParams.get('case') ?? 'frame';

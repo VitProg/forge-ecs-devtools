@@ -18,7 +18,8 @@ import {
 
 const Position = numericComponent({ x: F32, y: F32 }, { name: 'Position', stableId: 'fixture.position' });
 const Velocity = component(() => ({ x: 25, y: 12 }), { name: 'Velocity', stableId: 'fixture.velocity' });
-const Name = component(() => ({ value: '' }), { name: 'Name', stableId: 'fixture.name', toString: (value: { value: string }) => value.value });
+const nameDisplay = { name: 'Name', stableId: 'fixture.name', toString: (value: { value: string }) => value.value };
+const Name = component(() => ({ value: '' }), nameDisplay);
 const Active = tag({ name: 'Active', stableId: 'fixture.active' });
 const Cargo = multiComponent(() => ({ kind: 'ore', amount: 1 }), {
     name: 'Cargo',
