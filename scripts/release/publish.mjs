@@ -316,7 +316,9 @@ export function publish(root, config, file, dryRun = false) {
                         tarball,
                         '--access',
                         'public',
-                        ...(process.env.GITHUB_ACTIONS ? ['--provenance'] : []),
+                        ...(process.env.GITHUB_ACTIONS
+                            ? ['--provenance']
+                            : ['--provenance=false']),
                     ],
                     { cwd: root, stdio: 'inherit' },
                 );
