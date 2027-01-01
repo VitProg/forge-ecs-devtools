@@ -1,6 +1,8 @@
 # Historial de cambios
 
-## 0.1.4
+## 0.2.0
+
+- Cambio incompatible: los nombres de entidades proceden de los metadatos de componentes; se elimina la opción de mundo `entityLabel`. Traslade el formato a los metadatos `toString` del componente.
 
 - Las listas compactas de entidades y consultas se ajustan a paneles estrechos, con navegación por teclado y nombres completos en las ayudas.
 - Se añade un visor JSON con resaltado, nodos plegables y conservación de las rutas abiertas al actualizar.

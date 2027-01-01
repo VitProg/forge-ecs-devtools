@@ -1,6 +1,8 @@
 # Changelog
 
-## 0.1.4
+## 0.2.0
+
+- Breaking: entity labels come from component display metadata; the `entityLabel` world option is removed. Move formatting to the component's `toString` metadata.
 
 - Keep entity and query results compact inside narrow panes, with keyboard navigation and full-label tooltips.
 - Add a highlighted, collapsible JSON viewer that preserves expanded paths during refresh.
