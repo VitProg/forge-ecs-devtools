@@ -120,6 +120,11 @@ export function rows<T>(
         add(b, el('span', 'row-name', label(item)), el('span', 'row-meta', secondary(item)));
         wrap.append(b);
     }
+    enableListNavigation(wrap);
+    return wrap;
+}
+/** Moves keyboard focus between list rows. */
+export function enableListNavigation(wrap: HTMLElement): void {
     wrap.onkeydown = (e) => {
         const bs = Array.from(wrap.querySelectorAll('button'));
         const i = bs.indexOf(document.activeElement as HTMLButtonElement);
@@ -132,7 +137,6 @@ export function rows<T>(
         e.preventDefault();
         bs[Math.max(0, Math.min(bs.length - 1, n))]?.focus();
     };
-    return wrap;
 }
 export function entityLink(ctx: Context, h: EntityHandle): HTMLElement {
     return button(handleText(h), () => ctx.selectEntity(h), 'link mono');

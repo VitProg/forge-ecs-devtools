@@ -1187,3 +1187,35 @@ td > .icon-button + .icon-button {
 .scene-details table { width: 100%; table-layout: auto; }
 .scene-details th { width: 125px; min-width: 105px; white-space: nowrap; vertical-align: top; text-align: left; }
 .scene-details td { min-width: 0; word-break: normal; vertical-align: top; }
+
+/* Keep the entity list within its pane at every split position. */
+.split > .list-pane {
+    min-width: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+.list-pane .master-list,
+.list-pane .master-row,
+.list-pane .master-row-values {
+    min-width: 0;
+    max-width: 100%;
+}
+.list-pane .master-row {
+    white-space: normal;
+    overflow: hidden;
+}
+.list-pane .master-row-title,
+.list-pane .master-row-meta,
+.list-pane .master-row-count,
+.list-pane .master-row-value {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.list-pane .master-row-values {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+}
