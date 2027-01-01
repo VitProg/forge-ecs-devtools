@@ -1187,3 +1187,69 @@ td > .icon-button + .icon-button {
 .scene-details table { width: 100%; table-layout: auto; }
 .scene-details th { width: 125px; min-width: 105px; white-space: nowrap; vertical-align: top; text-align: left; }
 .scene-details td { min-width: 0; word-break: normal; vertical-align: top; }
+
+/* Keep the entity list within its pane at every split position. */
+.split > .list-pane {
+    min-width: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+.list-pane .master-list,
+.list-pane .master-row,
+.list-pane .master-row-values {
+    min-width: 0;
+    max-width: 100%;
+}
+.list-pane .master-row {
+    white-space: normal;
+    overflow: hidden;
+}
+.list-pane .master-row-title,
+.list-pane .master-row-meta,
+.list-pane .master-row-count,
+.list-pane .master-row-value {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.list-pane .master-row-values {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+}
+
+.json-viewer {
+    min-width: 0;
+    max-width: 100%;
+}
+.json-viewer-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 4px 0;
+}
+.json-viewer-tree {
+    overflow: auto;
+    max-height: 60vh;
+    overflow-wrap: anywhere;
+}
+.json-viewer .json-formatter-row {
+    color: var(--text);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.json-viewer .json-formatter-row a,
+.json-viewer .json-formatter-row a:hover {
+    color: var(--text);
+    text-decoration: none;
+}
+.json-viewer .json-formatter-row .json-formatter-key { color: var(--property); }
+.json-viewer .json-formatter-row .json-formatter-string { color: var(--value-string); }
+.json-viewer .json-formatter-row .json-formatter-number,
+.json-viewer .json-formatter-row .json-formatter-boolean { color: var(--value-number); }
+.json-viewer .json-formatter-row .json-formatter-null { color: var(--muted); }
+.json-viewer .json-formatter-toggler-link:focus-visible {
+    outline: 2px solid var(--focus);
+}

@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## 0.1.4
+
+- Las listas compactas de entidades y consultas se ajustan a paneles estrechos, con navegación por teclado y nombres completos en las ayudas.
+- Se añade un visor JSON con resaltado, nodos plegables y conservación de las rutas abiertas al actualizar.
+- El estado de la captura permanece estable durante la actualización automática; la hora se muestra en una ayuda.
+- El adaptador opcional de Pixi añade contornos 3D con prueba de profundidad y un halo suave; los destinos no compatibles conservan el resaltado de límites.
+
 ## 0.1.3
 
 - Se añaden el inspector Scene y la inspección opcional de PixiJS 2D/3D y batch mediante `@forge-ecs/devtools-pixi` 0.1.0.

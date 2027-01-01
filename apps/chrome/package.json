@@ -4,6 +4,7 @@
     "private": true,
     "type": "module",
     "dependencies": {
-        "@forge-ecs/devtools": "0.1.3"
+        "@forge-ecs/devtools": "^0.1.3",
+        "json-formatter-js": "2.5.23"
     }
 }

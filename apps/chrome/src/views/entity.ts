@@ -25,7 +25,7 @@ import {
     replaceStable,
     jsonText,
 } from '../dom';
-import { page, paging, provenance, split, entityLink, heading } from './shared';
+import { page, paging, provenance, split, entityLink, heading, enableListNavigation } from './shared';
 import { record, asArray, errorText, type Context, type View } from '../types';
 
 export function detailView(ctx: Context, raw: unknown): HTMLElement {
@@ -594,6 +594,9 @@ export class Entities implements View {
                 const wrap = el('div');
                 wrap.append(provenance(p));
                 const table = el('div', 'master-list');
+                table.setAttribute('role', 'group');
+                table.setAttribute('aria-label', this.queryMode ? 'Query results' : 'Entities');
+                enableListNavigation(table);
                 for (const item of p.items) {
                     const h = item.handle;
                     const row = button('', () => this.choose(h), 'entity-row master-row');
@@ -603,13 +606,14 @@ export class Entities implements View {
                         String(!!this.current && handleKey(h) === handleKey(this.current)),
                     );
                     const title = el('span', 'master-row-title', item.label ? item.label + ' · #' + h.id : handleText(h));
-                    title.title = handleText(h);
+                    title.title = (item.label ? item.label + ' - ' : '') + handleText(h);
+                    row.title = title.title;
                     const names = item.descriptorIds
                         .map((id) => this.ctx.descriptors.find((d) => d.id === id)?.label ?? id)
                         .join(', ');
                     const meta = el('span', 'master-row-meta', names || 'No components');
-                    meta.title = names || 'No components';
-                    add(row, title, meta, el('span', 'master-row-count', item.descriptorIds.length + ' components'));
+                    meta.title = (names || 'No components') + ' · ' + item.descriptorIds.length + ' components';
+                    add(row, title, meta);
                     if (this.columns.size) {
                         const values = el('span', 'master-row-values');
                         for (const id of this.columns) {
@@ -619,6 +623,7 @@ export class Entities implements View {
                                 ? this.showData ? 'Not captured' : 'Present'
                                 : 'Absent';
                             cell.textContent = (this.ctx.descriptors.find((d) => d.id === id)?.label ?? id) + ': ' + value;
+                            cell.title = cell.textContent ?? '';
                             values.append(cell);
                         }
                         row.append(values);
@@ -658,6 +663,7 @@ export class Entities implements View {
                                     } else if (part.value?.kind === 'scalar')
                                         cell.textContent = label + ': ' + String(part.value.value);
                                     else cell.textContent = label + ': Present · inspect for data';
+                                    cell.title = cell.textContent ?? '';
                                 }
                             } catch {
                                 const row = rows[i];

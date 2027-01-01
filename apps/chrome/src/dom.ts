@@ -1,3 +1,4 @@
+import { snapshotJsonFolds, restoreJsonFolds } from './json-fold';
 import type { EntityHandle, ValueNode } from '@forge-ecs/devtools/protocol';
 export function el<K extends keyof HTMLElementTagNameMap>(
     tag: K,
@@ -204,6 +205,9 @@ export function replaceStable(container: HTMLElement, child: Node) {
     const previous = scope && scope === foldScope(container)
         ? new Map(Array.from(foldKeys(container), ([id, detail]) => [id, detail.open]))
         : undefined;
+    if (scope && scope === foldScope(container) && child.nodeType === 1) {
+        restoreJsonFolds(child as Element, snapshotJsonFolds(container));
+    }
     if (previous) {
         for (const [id, detail] of foldKeys(child)) {
             const open = previous.get(id);

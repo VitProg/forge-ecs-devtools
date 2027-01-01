@@ -9,7 +9,7 @@ permissions:
 
 jobs:
     publish:
-        if: github.ref == 'refs/tags/devtools-pixi-v0.1.0'
+        if: startsWith(github.ref, 'refs/tags/devtools-pixi-v')
         runs-on: ubuntu-latest
         steps:
             - uses: actions/checkout@v4
@@ -22,7 +22,7 @@ jobs:
             - uses: actions/checkout@v4
               with:
                   repository: VitProg/forge-ecs
-                  ref: 3369656cec8316fc2265a5b9cf5bc34f10ba0211
+                  ref: 38e60859a7c6158cac11f02e778768e37b6aeed0
                   path: .core
             - name: Build matching native APIs
               working-directory: .core
