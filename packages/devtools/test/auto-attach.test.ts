@@ -287,3 +287,26 @@ test('native observations exist only for their own active capture leases', (t) =
         assert.deepEqual([events, states], [0, 0]);
     } finally { Date.now = now; c.dispose(); world.dispose(); }
 });
+
+test('component formatters label entities without an entity-level callback', () => {
+    const world = createWorld();
+    const Broken = component(() => ({ value: 0 }), { name: 'Broken', toString: () => { throw Error('bad formatter'); } });
+    const Name = component(() => ({ value: '' }), { name: 'Name', toString: (value) => value.value });
+    const Plain = component(() => ({ value: 0 }), { name: 'Plain' });
+    world.types.component(Broken).component(Name).component(Plain);
+    world.initialize();
+    const named = world.newEntity().set(Broken, { value: 1 }).set(Name, { value: 'Resident' });
+    const plain = world.newEntity().set(Plain, { value: 1 });
+    const connection = attachDevtools(world);
+    const worldId = connection.worldId(world)!;
+    try {
+        const response = connection.request({ v: 1, id: 'list', op: 'listEntities', worldId });
+        assert.equal(response.ok, true, JSON.stringify(response.error));
+        const rows = (response.data as any).items;
+        assert.equal(rows.find((row: any) => row.handle.id === named.id).label, 'Resident');
+        assert.equal(rows.find((row: any) => row.handle.id === plain.id).label, undefined);
+        const detail = connection.request({ v: 1, id: 'detail', op: 'inspectEntity', worldId, args: { handle: rows.find((row: any) => row.handle.id === named.id).handle } });
+        assert.equal(detail.ok, true, JSON.stringify(detail.error));
+        assert.equal((detail.data as any).label, 'Resident');
+    } finally { connection.dispose(); world.dispose(); }
+});

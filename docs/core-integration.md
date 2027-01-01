@@ -48,3 +48,16 @@ Observer exceptions are isolated and nested diagnostic notifications are suppres
 With an older core, the adapter can use a public query to enumerate entities. That path may materialize the whole query and reports its cost. Native send and dispatch history is unavailable without the observation APIs. Applications can explicitly call `recordEvent` and `captureState` for application marks and observations. These records have different provenance and do not establish an exact core history.
 
 Capture is opt-in and leased. Dispose the connection when the integration is removed to release observers and the global bridge. Verify the production bundle excludes the adapter and its dynamic chunk for the build configuration in use.
+## Component display metadata
+
+Entity-level `entityLabel` callbacks are not part of the adapter configuration. Set optional `name` and `toString(value)` on the component descriptor instead:
+
+```ts
+const Name = component(() => ({ value: '' }), {
+    name: 'Name',
+    toString: (value) => value.value,
+});
+const connection = attachDevtools(world);
+```
+
+The formatter runs only during inspection. Keep it synchronous, side-effect-free, and inexpensive. It is not used by simulation, codecs, or snapshots. The first present component with an explicit formatter that returns a nonempty string supplies the entity summary. Without a formatter, the standard entity handle remains the fallback. Exceptions are isolated; labels are bounded to 512 characters. Inherited `Object.prototype.toString` is never called. This contract requires the Core source revision that adds descriptor formatters; older Core releases still work without them.

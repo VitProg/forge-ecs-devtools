@@ -1,6 +1,6 @@
 import { component, createWorld } from '@forge-ecs/core';
 
-const Name = component(() => ({ value: '' }), { name: 'Frame name' });
+const Name = component(() => ({ value: '' }), { name: 'Frame name', toString: (value: { value: string }) => value.value });
 const world = createWorld();
 world.types.component(Name);
 const label = new URL(location.href).searchParams.get('case') ?? 'frame';
@@ -20,7 +20,6 @@ if (import.meta.env.DEV) {
                     world,
                     label: 'Frame ' + label,
                     descriptors: [{ id: 'name', definition: Name }],
-                    entityLabel: (entity) => entity.read(Name).value,
                 },
             ],
         });

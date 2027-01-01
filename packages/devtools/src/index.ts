@@ -239,7 +239,7 @@ export function attachDevtools(input: AttachOptions | World, overrides?: WorldOv
         return { worldId: id, dispose: remove };
     }
     function summarize(r: Registry, e: Entity): EntitySummary {
-        const label = r.config.entityLabel?.(e);
+        const label = r.labelEntity(e);
         return {
             handle: entityHandle(r.id, e),
             descriptorIds: [...r.descriptors].filter(([, d]) => e.has(d.definition)).map(([id]) => id),
@@ -253,7 +253,7 @@ export function attachDevtools(input: AttachOptions | World, overrides?: WorldOv
             ? a.sections
             : ['components', 'numeric', 'multi', 'relations', 'tags'];
         const result: EntityDetail = { handle: h, alive: true, capturedAt: clock(), components: [] };
-        const label = r.config.entityLabel?.(e);
+        const label = r.labelEntity(e);
         if (label !== undefined) result.label = label.slice(0, 512);
         const selected = str(a.descriptorId);
         if (selected && !r.descriptors.has(selected)) fail('UNKNOWN_DESCRIPTOR', 'Descriptor unavailable');

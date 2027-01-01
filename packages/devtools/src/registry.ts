@@ -70,7 +70,6 @@ export interface WorldDefinition {
     resources?: readonly ResourceDefinition[];
     events?: readonly EventDefinition[];
     systems?: readonly SystemDefinition[];
-    entityLabel?: (entity: Entity) => string | undefined;
     /** Дополнительный публичный источник с явно указанной стоимостью. */
     source?: EntitySource;
     observeCore?: boolean;
@@ -226,6 +225,22 @@ export class Registry {
         if (h.worldId !== this.id || this.disposed || (this.epoch !== undefined && h.epoch !== this.epoch))
             return undefined;
         return this.world.resolve(this.world.makeGid(h.id, h.generation, h.epoch));
+    }
+    /** Resolves optional component-owned display metadata; formatting cannot interrupt inspection. */
+    labelEntity(entity: Entity): string | undefined {
+        for (const { definition } of this.descriptors.values()) {
+            if (definition.kind !== 'component' || !entity.has(definition)) continue;
+            if (!Object.hasOwn(definition, 'toString')) continue;
+            try {
+                const format = (definition as unknown as { toString?: (value: unknown) => unknown }).toString;
+                if (typeof format !== 'function') continue;
+                const label = clipText(format(entity.read(definition as ComponentDef<any>)), 512);
+                if (label) return label;
+            } catch {
+                // Formatter failures must not block inspection.
+            }
+        }
+        return undefined;
     }
     resourceInfo(d: ResourceDefinition): ResourceInfo {
         const present = d.present?.() ?? this.world.tryGetResource(d.definition) !== undefined;
