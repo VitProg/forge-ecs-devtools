@@ -59,15 +59,10 @@ Setup and reference:
 - Complete guides: [English](docs/guide.md), [Русский](docs/guide.ru.md), [Español](docs/guide.es.md).
 - [Verification, manual review and limits](docs/verification.md).
 - [Measured Node workload and methodology](docs/performance.md).
-- [Task status and acceptance matrix](docs/implementation-status.md).
 
 The original detailed planning documents are in Russian:
 
-- [PixiJS / Pixi 3D integration: analysis and 22 implementation tasks](docs/pixi-devtools-plan.ru.md).
 
-- [Implementation plan: 38 tasks](docs/chrome-devtools-implementation-plan.ru.md).
-- [Technical checklists](docs/chrome-devtools-work-checklists.ru.md) — steps within the main tasks, not separate assignments.
-- [Specification and interface descriptions](docs/chrome-devtools.ru.md).
 
 The specification describes the reference UI workflows in text. Original game screenshots are not included.
 

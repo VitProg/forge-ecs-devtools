@@ -26,7 +26,6 @@ npm install --save-dev @forge-ecs/devtools
 - [English guide](docs/guide.md) и [Guía en español](docs/guide.es.md)
 - [Подключение core](docs/core-integration.md) и [контракт адаптера](packages/devtools/CONTRACT.md)
 - [Панель Chrome](docs/chrome-guide.md)
-- [Проверки и ограничения](docs/verification.md), [производительность](docs/performance.md), [статус задач](docs/implementation-status.md)
 - [Инструкция выпуска](docs/release.md)
 
 Скриншот показывает панель на демонстрационных данных Preview fixture.
@@ -51,8 +50,5 @@ npm run dev
 
 ## Документация проекта
 
-- [План реализации: 38 задач](docs/chrome-devtools-implementation-plan.ru.md)
-- [Технические чеклисты](docs/chrome-devtools-work-checklists.ru.md)
-- [Спецификация интерфейса](docs/chrome-devtools.ru.md)
 
 Адаптер загружается динамически внутри compile-time development guard и освобождается при teardown/HMR. Инспекция доступна только для зарегистрированных данных. Публичные observers core имеют небольшую общую стоимость кода и проверок. Проверка production охватывает граф модулей и все выходные JS/map chunks.

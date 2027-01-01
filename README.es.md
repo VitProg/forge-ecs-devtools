@@ -48,6 +48,5 @@ Carga `dist/chrome` como extensión sin empaquetar y abre la URL del fixture. `n
 - [Integración](docs/core-integration.md)
 - [Contrato del adaptador](packages/devtools/CONTRACT.md)
 - [Privacidad](docs/privacy.es.md)
-- [Verificación](docs/verification.md) y [estado](docs/implementation-status.md)
 
 Carga el adaptador solo en desarrollo y libera la conexión al cerrar o recargar módulos. Revisa todos los chunks de producción para confirmar que no contienen el bridge.

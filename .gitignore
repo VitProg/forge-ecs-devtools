@@ -10,3 +10,14 @@ coverage/
 *.tgz
 *.log
 .DS_Store
+
+# Private development notes belong only in the projects __local directory.
+/__local/
+/plans/
+/docs/chrome-devtools-implementation-plan.ru.md
+/docs/chrome-devtools-work-checklists.ru.md
+/docs/chrome-devtools.ru.md
+/docs/pixi-devtools-plan.ru.md
+/docs/pixi-browser-acceptance.ru.md
+/docs/pixi-release-checklist.ru.md
+/docs/implementation-status.md
