@@ -40,3 +40,7 @@ Configure npm trusted publishing for each package separately, using this GitHub 
 3. Verify registry versions and provenance. A GitHub Release does not trigger npm publication.
 
 Chrome Web Store is outside this distribution process. [Listing copy](store-listing.md) and the [privacy policy](privacy.md) remain available for a future store submission.
+
+## Scripted release preparation and publication
+
+The shared release commands are documented in [Releasing packages](RELEASING.md). Use `npm run release:prepare -- --packages=devtools=0.2.0` to collect a local draft; an incompatible dependency automatically adds the Pixi adapter to the cohort. The DevTools version is mirrored into the workspace and extension manifest. Review all three note translations before invoking `release:publish`. Drafts and restart state live only in the external `__local` directory. Publication does not submit an extension to Chrome Web Store.

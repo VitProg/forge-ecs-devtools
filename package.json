@@ -25,7 +25,9 @@
         "use:pixi": "node scripts/use-local-pixi.mjs",
         "dev:pixi": "vite --config fixtures/pixi/vite.config.mjs",
         "check:extension": "node scripts/package-extension.mjs && node scripts/check-extension.mjs",
-        "report:pixi": "node --expose-gc scripts/report-pixi.mjs"
+        "report:pixi": "node --expose-gc scripts/report-pixi.mjs",
+        "release:prepare": "node scripts/release/cli.mjs prepare",
+        "release:publish": "node scripts/release/cli.mjs publish"
     },
     "engines": {
         "node": ">=22.12.0"

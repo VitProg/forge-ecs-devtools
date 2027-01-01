@@ -1,0 +1,40 @@
+{
+    "repository": "forge-ecs-devtools",
+    "branch": "main",
+    "tags": {
+        "devtools": "v",
+        "devtools-pixi": "devtools-pixi-v"
+    },
+    "manager": "npm",
+    "lockArgs": [
+        "install",
+        "--package-lock-only",
+        "--ignore-scripts",
+        "--no-audit",
+        "--no-fund"
+    ],
+    "lockfile": "package-lock.json",
+    "mirrors": {
+        "devtools": [
+            "package.json",
+            "apps/chrome/manifest.json"
+        ]
+    },
+    "generated": [
+        "reports/build.json",
+        "reports/pack.json",
+        "reports/performance.json",
+        "reports/pixi-extension.json",
+        "reports/pixi-pack.json",
+        "reports/pixi-production.json",
+        "reports/pixi-sync.json",
+        "reports/production.json"
+    ],
+    "checks": [
+        [
+            "npm",
+            "run",
+            "check"
+        ]
+    ]
+}
